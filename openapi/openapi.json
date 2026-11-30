@@ -5109,6 +5109,17 @@
                 20
               ]
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The sorting to apply, default to VINTED_SORT_RELEVANCE.",
+            "schema": {
+              "$ref": "#/components/schemas/pckt.api.v1.VintedSort",
+              "examples": [
+                "VINTED_SORT_RELEVANCE"
+              ]
+            }
           }
         ],
         "responses": {
@@ -32756,10 +32767,27 @@
             "examples": [
               20
             ]
+          },
+          "sort": {
+            "$ref": "#/components/schemas/pckt.api.v1.VintedSort",
+            "description": "The sorting to apply, default to VINTED_SORT_RELEVANCE.",
+            "examples": [
+              "VINTED_SORT_RELEVANCE"
+            ]
           }
         },
         "required": [
           "query"
+        ]
+      },
+      "pckt.api.v1.VintedSort": {
+        "type": "string",
+        "enum": [
+          "VINTED_SORT_UNSPECIFIED",
+          "VINTED_SORT_RELEVANCE",
+          "VINTED_SORT_NEWEST_FIRST",
+          "VINTED_SORT_PRICE_LOW_TO_HIGH",
+          "VINTED_SORT_PRICE_HIGH_TO_LOW"
         ]
       },
       "pckt.api.v1.YahooFinanceExchangeRatePayload": {

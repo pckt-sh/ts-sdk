@@ -6785,7 +6785,13 @@ export type PcktApiV1VintedServiceSearchRequest = {
      * The number of results per page, up to 50 (default: 20)
      */
     per_page?: number;
+    /**
+     * The sorting to apply, default to VINTED_SORT_RELEVANCE.
+     */
+    sort?: PcktApiV1VintedSort;
 };
+
+export type PcktApiV1VintedSort = 'VINTED_SORT_UNSPECIFIED' | 'VINTED_SORT_RELEVANCE' | 'VINTED_SORT_NEWEST_FIRST' | 'VINTED_SORT_PRICE_LOW_TO_HIGH' | 'VINTED_SORT_PRICE_HIGH_TO_LOW';
 
 export type PcktApiV1YahooFinanceExchangeRatePayload = {
     /**
@@ -9321,6 +9327,10 @@ export type VintedServiceSearchData = {
          * The number of results per page, up to 50 (default: 20)
          */
         per_page?: number;
+        /**
+         * The sorting to apply, default to VINTED_SORT_RELEVANCE.
+         */
+        sort?: PcktApiV1VintedSort;
     };
     url: '/v1/vinted/search';
 };
