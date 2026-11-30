@@ -1571,8 +1571,12 @@
             "name": "source",
             "in": "query",
             "description": "The source of the logs to fetch",
+            "required": true,
             "schema": {
-              "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource"
+              "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource",
+              "examples": [
+                "DATA_FEED_SOURCE_STOCKX_PRICE"
+              ]
             }
           },
           {
@@ -1589,7 +1593,10 @@
             "in": "query",
             "description": "The market, mandatory when the log source is `*_PRICE`",
             "schema": {
-              "$ref": "#/components/schemas/pckt.models.v1.Market"
+              "$ref": "#/components/schemas/pckt.models.v1.Market",
+              "examples": [
+                "US"
+              ]
             }
           }
         ],
@@ -1634,18 +1641,11 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "stockx/product",
-                  "goat/product",
-                  "stockx/price",
-                  "goat/price",
-                  "shopify/product"
-                ]
+                "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource"
               },
               "examples": [
                 [
-                  "stockx/product"
+                  "DATA_FEED_SOURCE_STOCKX_PRODUCT"
                 ]
               ]
             }
@@ -30872,7 +30872,10 @@
         "properties": {
           "source": {
             "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource",
-            "description": "The source of the logs to fetch"
+            "description": "The source of the logs to fetch",
+            "examples": [
+              "DATA_FEED_SOURCE_STOCKX_PRICE"
+            ]
           },
           "cursor": {
             "description": "The cursor (starting date) after which the logs will be fetched (default to now)",
@@ -30881,9 +30884,15 @@
           },
           "market": {
             "$ref": "#/components/schemas/pckt.models.v1.Market",
-            "description": "The market, mandatory when the log source is `*_PRICE`"
+            "description": "The market, mandatory when the log source is `*_PRICE`",
+            "examples": [
+              "US"
+            ]
           }
-        }
+        },
+        "required": [
+          "source"
+        ]
       },
       "pckt.api.v1.DataFeedServiceGetChangesResponse": {
         "type": "object",
@@ -30898,20 +30907,33 @@
           "cursor": {
             "description": "The last timestamp, used for next page",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "examples": [
+              "2026-11-30T00:11:41.219721398Z"
+            ]
           }
         }
       },
       "pckt.api.v1.DataFeedServiceGetChangesResponse.LogItem": {
         "type": "object",
         "properties": {
-          "product_id": {},
+          "product_id": {
+            "examples": [
+              "ffd9336b-8d4b-44e5-a2a1-10c0f70d9ec7"
+            ]
+          },
           "type": {
-            "$ref": "#/components/schemas/pckt.api.v1.DataFeedEntryType"
+            "$ref": "#/components/schemas/pckt.api.v1.DataFeedEntryType",
+            "examples": [
+              "DATA_FEED_ENTRY_TYPE_UPDATE"
+            ]
           },
           "cursor": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "examples": [
+              "2026-11-30T00:11:41.219721398Z"
+            ]
           }
         }
       },
@@ -30922,18 +30944,11 @@
             "description": "Only send the events of these topics. Repeat the parameter for several\ntopics. All topics when empty.",
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "stockx/product",
-                "goat/product",
-                "stockx/price",
-                "goat/price",
-                "shopify/product"
-              ]
+              "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource"
             },
             "examples": [
               [
-                "stockx/product"
+                "DATA_FEED_SOURCE_STOCKX_PRODUCT"
               ]
             ]
           },

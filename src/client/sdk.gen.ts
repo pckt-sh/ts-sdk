@@ -179,7 +179,7 @@ export const catalogStockXServiceSearch = <ThrowOnError extends boolean = false>
  * `*_PRICE` source must be used with `market`.
  * The `cursor` must be passed in the next request to advance in results.
  */
-export const dataFeedServiceGetChanges = <ThrowOnError extends boolean = false>(options?: Options<DataFeedServiceGetChangesData, ThrowOnError>): RequestResult<DataFeedServiceGetChangesResponses, DataFeedServiceGetChangesErrors, ThrowOnError> => (options?.client ?? client).get<DataFeedServiceGetChangesResponses, DataFeedServiceGetChangesErrors, ThrowOnError>({ url: '/v1/changes', ...options });
+export const dataFeedServiceGetChanges = <ThrowOnError extends boolean = false>(options: Options<DataFeedServiceGetChangesData, ThrowOnError>): RequestResult<DataFeedServiceGetChangesResponses, DataFeedServiceGetChangesErrors, ThrowOnError> => (options.client ?? client).get<DataFeedServiceGetChangesResponses, DataFeedServiceGetChangesErrors, ThrowOnError>({ url: '/v1/changes', ...options });
 
 /**
  * Changes Stream
