@@ -1558,6 +1558,162 @@
         "x-request-cost": 40
       }
     },
+    "/v1/changes": {
+      "get": {
+        "tags": [
+          "Data Feed"
+        ],
+        "summary": "Get changes",
+        "description": "Get the last 2,500 changes in the database for a specific source.\n`*_PRICE` source must be used with `market`.\nThe `cursor` must be passed in the next request to advance in results.",
+        "operationId": "DataFeedService_GetChanges",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "description": "The source of the logs to fetch",
+            "schema": {
+              "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The cursor (starting date) after which the logs will be fetched (default to now)",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "market",
+            "in": "query",
+            "description": "The market, mandatory when the log source is `*_PRICE`",
+            "schema": {
+              "$ref": "#/components/schemas/pckt.models.v1.Market"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pckt.api.v1.DataFeedServiceGetChangesResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          }
+        },
+        "x-request-cost": 100
+      }
+    },
+    "/v1/changes/stream": {
+      "get": {
+        "tags": [
+          "Data Feed"
+        ],
+        "summary": "Changes Stream",
+        "description": "Stream the records added or updated by our jobs, as Server-Sent Events\n(`Accept: text/event-stream`), or as a server stream over gRPC.\n\nEach event comes with an `id`. After a disconnection, reconnect with the\n`Last-Event-ID` header set to the last `id` received to get the events you\nmissed: the last 1,000 events are kept. A `: ping` comment is sent when the\nstream is idle for 15 seconds, to keep the connection open.\n\nOpening a stream costs one request; the events themselves are free.\nRequires a plan with event stream access.",
+        "operationId": "DataFeedService_StreamChanges",
+        "parameters": [
+          {
+            "name": "topics",
+            "in": "query",
+            "description": "Only send the events of these topics. Repeat the parameter for several\ntopics. All topics when empty.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "stockx/product",
+                  "goat/product",
+                  "stockx/price",
+                  "goat/price",
+                  "shopify/product"
+                ]
+              },
+              "examples": [
+                [
+                  "stockx/product"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "last_event_id",
+            "in": "query",
+            "description": "Resume after this event ID, replaying the events published since then\n(up to the last 1,000). The `Last-Event-ID` header takes precedence, and\n`EventSource` sends it by itself when it reconnects. Only new events are\nsent when both are empty; use `0-0` to receive the whole history.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "0-0"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A stream of server-sent events, the data of each event being a JSON-encoded response.",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "description": "The JSON-encoded response.",
+                      "type": "string",
+                      "contentMediaType": "application/json",
+                      "contentSchema": {
+                        "$ref": "#/components/schemas/pckt.api.v1.SSEChunk"
+                      }
+                    },
+                    "event": {
+                      "description": "The event type.",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "The event identifier.",
+                      "type": "string"
+                    },
+                    "retry": {
+                      "description": "The reconnection time, in milliseconds.",
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": ": ping\n\nid: 1795745676135-0\ndata: {\"topic\":\"stockx/product\",\"type\":\"UPDATE\",\"identifier\":{\"id\":\"0ec3a9c2-5c2b-4b8e-9a8c-1f2e3d4c5b6a\"}}\n\n"
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          }
+        },
+        "x-request-cost": 100
+      }
+    },
     "/v1/chrono24/product": {
       "get": {
         "tags": [
@@ -4273,102 +4429,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/SNKRSService_GetUpcomingResponse"
                 }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          }
-        },
-        "x-request-cost": 100
-      }
-    },
-    "/v1/sse": {
-      "get": {
-        "tags": [
-          "Events"
-        ],
-        "summary": "Stream events",
-        "description": "Stream the records added or updated by our jobs, as Server-Sent Events\n(`Accept: text/event-stream`), or as a server stream over gRPC.\n\nEach event comes with an `id`. After a disconnection, reconnect with the\n`Last-Event-ID` header set to the last `id` received to get the events you\nmissed: the last 1,000 events are kept. A `: ping` comment is sent when the\nstream is idle for 15 seconds, to keep the connection open.\n\nOpening a stream costs one request; the events themselves are free.\nRequires a plan with event stream access.",
-        "operationId": "SSEService_Stream",
-        "parameters": [
-          {
-            "name": "topics",
-            "in": "query",
-            "description": "Only send the events of these topics. Repeat the parameter for several\ntopics. All topics when empty.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "stockx/product",
-                  "goat/product",
-                  "stockx/price",
-                  "goat/price",
-                  "shopify/product"
-                ]
-              },
-              "examples": [
-                [
-                  "stockx/product"
-                ]
-              ]
-            }
-          },
-          {
-            "name": "last_event_id",
-            "in": "query",
-            "description": "Resume after this event ID, replaying the events published since then\n(up to the last 1,000). The `Last-Event-ID` header takes precedence, and\n`EventSource` sends it by itself when it reconnects. Only new events are\nsent when both are empty; use `0-0` to receive the whole history.",
-            "schema": {
-              "type": "string",
-              "examples": [
-                "0-0"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A stream of server-sent events, the data of each event being a JSON-encoded response.",
-            "content": {
-              "text/event-stream": {
-                "itemSchema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "description": "The JSON-encoded response.",
-                      "type": "string",
-                      "contentMediaType": "application/json",
-                      "contentSchema": {
-                        "$ref": "#/components/schemas/pckt.api.v1.SSEChunk"
-                      }
-                    },
-                    "event": {
-                      "description": "The event type.",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "The event identifier.",
-                      "type": "string"
-                    },
-                    "retry": {
-                      "description": "The reconnection time, in milliseconds.",
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                },
-                "example": ": ping\n\nid: 1795745676135-0\ndata: {\"topic\":\"stockx/product\",\"type\":\"UPDATE\",\"identifier\":{\"id\":\"0ec3a9c2-5c2b-4b8e-9a8c-1f2e3d4c5b6a\"}}\n\n"
               }
             }
           },
@@ -30798,6 +30858,105 @@
           }
         }
       },
+      "pckt.api.v1.DataFeedEntryType": {
+        "description": "- `DATA_FEED_ENTRY_TYPE_NEW`: New entry in the database\n- `DATA_FEED_ENTRY_TYPE_UPDATE`: Updated entry in the database",
+        "type": "string",
+        "enum": [
+          "DATA_FEED_ENTRY_TYPE_UNSPECIFIED",
+          "DATA_FEED_ENTRY_TYPE_NEW",
+          "DATA_FEED_ENTRY_TYPE_UPDATE"
+        ]
+      },
+      "pckt.api.v1.DataFeedServiceGetChangesRequest": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/pckt.api.v1.DataFeedSource",
+            "description": "The source of the logs to fetch"
+          },
+          "cursor": {
+            "description": "The cursor (starting date) after which the logs will be fetched (default to now)",
+            "type": "string",
+            "format": "date-time"
+          },
+          "market": {
+            "$ref": "#/components/schemas/pckt.models.v1.Market",
+            "description": "The market, mandatory when the log source is `*_PRICE`"
+          }
+        }
+      },
+      "pckt.api.v1.DataFeedServiceGetChangesResponse": {
+        "type": "object",
+        "properties": {
+          "logs": {
+            "description": "The logs, ordered by highest timestamp",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.DataFeedServiceGetChangesResponse.LogItem"
+            }
+          },
+          "cursor": {
+            "description": "The last timestamp, used for next page",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "pckt.api.v1.DataFeedServiceGetChangesResponse.LogItem": {
+        "type": "object",
+        "properties": {
+          "product_id": {},
+          "type": {
+            "$ref": "#/components/schemas/pckt.api.v1.DataFeedEntryType"
+          },
+          "cursor": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "pckt.api.v1.DataFeedServiceStreamChangesRequest": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "description": "Only send the events of these topics. Repeat the parameter for several\ntopics. All topics when empty.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "stockx/product",
+                "goat/product",
+                "stockx/price",
+                "goat/price",
+                "shopify/product"
+              ]
+            },
+            "examples": [
+              [
+                "stockx/product"
+              ]
+            ]
+          },
+          "last_event_id": {
+            "description": "Resume after this event ID, replaying the events published since then\n(up to the last 1,000). The `Last-Event-ID` header takes precedence, and\n`EventSource` sends it by itself when it reconnects. Only new events are\nsent when both are empty; use `0-0` to receive the whole history.",
+            "type": "string",
+            "examples": [
+              "0-0"
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.DataFeedSource": {
+        "type": "string",
+        "enum": [
+          "DATA_FEED_SOURCE_UNSPECIFIED",
+          "DATA_FEED_SOURCE_STOCKX_PRODUCT",
+          "DATA_FEED_SOURCE_STOCKX_PRICE",
+          "DATA_FEED_SOURCE_GOAT_PRODUCT",
+          "DATA_FEED_SOURCE_GOAT_PRICE",
+          "DATA_FEED_SOURCE_SHOPIFY_PRODUCT"
+        ]
+      },
       "pckt.api.v1.FCProductPayload": {
         "type": "object",
         "properties": {
@@ -31020,24 +31179,6 @@
         "required": [
           "query"
         ]
-      },
-      "pckt.api.v1.HealthResponse": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "examples": [
-              "OK"
-            ]
-          },
-          "code": {
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              200
-            ]
-          }
-        }
       },
       "pckt.api.v1.KicksDBDisplayOptions": {
         "description": "Relations to include in the product response, sent as `display[\u003crelation\u003e]=true` query parameters.",
@@ -32014,37 +32155,6 @@
           }
         }
       },
-      "pckt.api.v1.SSEServiceStreamRequest": {
-        "type": "object",
-        "properties": {
-          "topics": {
-            "description": "Only send the events of these topics. Repeat the parameter for several\ntopics. All topics when empty.",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "stockx/product",
-                "goat/product",
-                "stockx/price",
-                "goat/price",
-                "shopify/product"
-              ]
-            },
-            "examples": [
-              [
-                "stockx/product"
-              ]
-            ]
-          },
-          "last_event_id": {
-            "description": "Resume after this event ID, replaying the events published since then\n(up to the last 1,000). The `Last-Event-ID` header takes precedence, and\n`EventSource` sends it by itself when it reconnects. Only new events are\nsent when both are empty; use `0-0` to receive the whole history.",
-            "type": "string",
-            "examples": [
-              "0-0"
-            ]
-          }
-        }
-      },
       "pckt.api.v1.ShopifyProduct": {
         "description": "A product cached from a Shopify store, with every variant (size) and its price.",
         "type": "object",
@@ -32690,10 +32800,29 @@
           "symbol"
         ]
       },
+      "pckt.models.v1.Market": {
+        "type": "string",
+        "enum": [
+          "US",
+          "IT",
+          "DE",
+          "CH",
+          "DK",
+          "FI",
+          "FR",
+          "NL",
+          "GB",
+          "UK",
+          "PL",
+          "HK",
+          "NLNoVAT",
+          "FINoVAT"
+        ]
+      },
       "pckt.models.v1.ShopifySource": {
         "type": "string",
         "enum": [
-          "KICKSCREW",
+          "SHOPIFY_SOURCE_UNSPECIFIED",
           "SHOPIFY_SOURCE_STADIUMGOODS",
           "SHOPIFY_SOURCE_KITH",
           "SHOPIFY_SOURCE_BODEGA",
@@ -32710,7 +32839,8 @@
           "SHOPIFY_SOURCE_NOTRE",
           "SHOPIFY_SOURCE_SHOE_PALACE",
           "SHOPIFY_SOURCE_NICE_KICKS",
-          "SHOPIFY_SOURCE_DTLR"
+          "SHOPIFY_SOURCE_DTLR",
+          "SHOPIFY_SOURCE_KICKSCREW"
         ]
       }
     }
@@ -32756,6 +32886,13 @@
       "description": "Real-time access to Chrono24, the largest marketplace for luxury watches. Search new and pre-owned\nlistings from dealers and private sellers worldwide, with localized prices, condition, shipping\ncosts and seller details.",
       "externalDocs": {
         "url": "https://pckt.sh/docs/chrono24"
+      }
+    },
+    {
+      "name": "Data Feed",
+      "description": "Data Feed allows tracking internal Packet database changes, such as new product entries,\nprice changes, etc... This avoid polling new results and high credit consumption.",
+      "externalDocs": {
+        "url": "https://pckt.sh/docs/event"
       }
     },
     {
@@ -32834,10 +32971,6 @@
       "externalDocs": {
         "url": "https://pckt.sh/docs/snkrs"
       }
-    },
-    {
-      "name": "Events",
-      "description": "Real-time notifications of the records our jobs add or update, so you can\nrefresh your copy as soon as it changes instead of polling."
     },
     {
       "name": "StockX",

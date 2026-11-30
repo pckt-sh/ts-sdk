@@ -5813,6 +5813,61 @@ export type PcktApiV1CompatStockXVariant = {
     sales_count_60_days?: number;
 };
 
+/**
+ * - `DATA_FEED_ENTRY_TYPE_NEW`: New entry in the database
+ * - `DATA_FEED_ENTRY_TYPE_UPDATE`: Updated entry in the database
+ */
+export type PcktApiV1DataFeedEntryType = 'DATA_FEED_ENTRY_TYPE_UNSPECIFIED' | 'DATA_FEED_ENTRY_TYPE_NEW' | 'DATA_FEED_ENTRY_TYPE_UPDATE';
+
+export type PcktApiV1DataFeedServiceGetChangesRequest = {
+    /**
+     * The source of the logs to fetch
+     */
+    source?: PcktApiV1DataFeedSource;
+    /**
+     * The cursor (starting date) after which the logs will be fetched (default to now)
+     */
+    cursor?: string;
+    /**
+     * The market, mandatory when the log source is `*_PRICE`
+     */
+    market?: PcktModelsV1Market;
+};
+
+export type PcktApiV1DataFeedServiceGetChangesResponse = {
+    /**
+     * The logs, ordered by highest timestamp
+     */
+    logs?: Array<PcktApiV1DataFeedServiceGetChangesResponseLogItem>;
+    /**
+     * The last timestamp, used for next page
+     */
+    cursor?: string;
+};
+
+export type PcktApiV1DataFeedServiceGetChangesResponseLogItem = {
+    product_id?: unknown;
+    type?: PcktApiV1DataFeedEntryType;
+    cursor?: string;
+};
+
+export type PcktApiV1DataFeedServiceStreamChangesRequest = {
+    /**
+     * Only send the events of these topics. Repeat the parameter for several
+     * topics. All topics when empty.
+     */
+    topics?: Array<'stockx/product' | 'goat/product' | 'stockx/price' | 'goat/price' | 'shopify/product'>;
+    /**
+     * Resume after this event ID, replaying the events published since then
+     * (up to the last 1,000). The `Last-Event-ID` header takes precedence, and
+     * `EventSource` sends it by itself when it reconnects. Only new events are
+     * sent when both are empty; use `0-0` to receive the whole history.
+     */
+    last_event_id?: string;
+};
+
+export type PcktApiV1DataFeedSource = 'DATA_FEED_SOURCE_UNSPECIFIED' | 'DATA_FEED_SOURCE_STOCKX_PRODUCT' | 'DATA_FEED_SOURCE_STOCKX_PRICE' | 'DATA_FEED_SOURCE_GOAT_PRODUCT' | 'DATA_FEED_SOURCE_GOAT_PRICE' | 'DATA_FEED_SOURCE_SHOPIFY_PRODUCT';
+
 export type PcktApiV1FcProductPayload = {
     /**
      * The product ID (required)
@@ -5929,11 +5984,6 @@ export type PcktApiV1GrailedServiceSearchRequest = {
      * The number of results per page, up to 100 (default: 20)
      */
     per_page?: number;
-};
-
-export type PcktApiV1HealthResponse = {
-    message?: string;
-    code?: number;
 };
 
 /**
@@ -6468,21 +6518,6 @@ export type PcktApiV1SseChunk = {
     };
 };
 
-export type PcktApiV1SseServiceStreamRequest = {
-    /**
-     * Only send the events of these topics. Repeat the parameter for several
-     * topics. All topics when empty.
-     */
-    topics?: Array<'stockx/product' | 'goat/product' | 'stockx/price' | 'goat/price' | 'shopify/product'>;
-    /**
-     * Resume after this event ID, replaying the events published since then
-     * (up to the last 1,000). The `Last-Event-ID` header takes precedence, and
-     * `EventSource` sends it by itself when it reconnects. Only new events are
-     * sent when both are empty; use `0-0` to receive the whole history.
-     */
-    last_event_id?: string;
-};
-
 /**
  * A product cached from a Shopify store, with every variant (size) and its price.
  */
@@ -6777,7 +6812,9 @@ export type PcktApiV1YahooFinanceSecurityPayload = {
     symbol: string;
 };
 
-export type PcktModelsV1ShopifySource = 'KICKSCREW' | 'SHOPIFY_SOURCE_STADIUMGOODS' | 'SHOPIFY_SOURCE_KITH' | 'SHOPIFY_SOURCE_BODEGA' | 'SHOPIFY_SOURCE_UNDEFEATED' | 'SHOPIFY_SOURCE_CNCPTS' | 'SHOPIFY_SOURCE_EXTRA_BUTTER' | 'SHOPIFY_SOURCE_A_MA_MANIERE' | 'SHOPIFY_SOURCE_SOCIAL_STATUS' | 'SHOPIFY_SOURCE_FEATURE' | 'SHOPIFY_SOURCE_PACKER' | 'SHOPIFY_SOURCE_SNEAKER_POLITICS' | 'SHOPIFY_SOURCE_XHIBITION' | 'SHOPIFY_SOURCE_LAPSTONE_AND_HAMMER' | 'SHOPIFY_SOURCE_NOTRE' | 'SHOPIFY_SOURCE_SHOE_PALACE' | 'SHOPIFY_SOURCE_NICE_KICKS' | 'SHOPIFY_SOURCE_DTLR';
+export type PcktModelsV1Market = 'US' | 'IT' | 'DE' | 'CH' | 'DK' | 'FI' | 'FR' | 'NL' | 'GB' | 'UK' | 'PL' | 'HK' | 'NLNoVAT' | 'FINoVAT';
+
+export type PcktModelsV1ShopifySource = 'SHOPIFY_SOURCE_UNSPECIFIED' | 'SHOPIFY_SOURCE_STADIUMGOODS' | 'SHOPIFY_SOURCE_KITH' | 'SHOPIFY_SOURCE_BODEGA' | 'SHOPIFY_SOURCE_UNDEFEATED' | 'SHOPIFY_SOURCE_CNCPTS' | 'SHOPIFY_SOURCE_EXTRA_BUTTER' | 'SHOPIFY_SOURCE_A_MA_MANIERE' | 'SHOPIFY_SOURCE_SOCIAL_STATUS' | 'SHOPIFY_SOURCE_FEATURE' | 'SHOPIFY_SOURCE_PACKER' | 'SHOPIFY_SOURCE_SNEAKER_POLITICS' | 'SHOPIFY_SOURCE_XHIBITION' | 'SHOPIFY_SOURCE_LAPSTONE_AND_HAMMER' | 'SHOPIFY_SOURCE_NOTRE' | 'SHOPIFY_SOURCE_SHOE_PALACE' | 'SHOPIFY_SOURCE_NICE_KICKS' | 'SHOPIFY_SOURCE_DTLR' | 'SHOPIFY_SOURCE_KICKSCREW';
 
 export type AliasServiceGetOffersData = {
     body?: never;
@@ -7555,6 +7592,80 @@ export type CatalogStockXServiceSearchResponses = {
 };
 
 export type CatalogStockXServiceSearchResponse = CatalogStockXServiceSearchResponses[keyof CatalogStockXServiceSearchResponses];
+
+export type DataFeedServiceGetChangesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The source of the logs to fetch
+         */
+        source?: PcktApiV1DataFeedSource;
+        /**
+         * The cursor (starting date) after which the logs will be fetched (default to now)
+         */
+        cursor?: string;
+        /**
+         * The market, mandatory when the log source is `*_PRICE`
+         */
+        market?: PcktModelsV1Market;
+    };
+    url: '/v1/changes';
+};
+
+export type DataFeedServiceGetChangesErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type DataFeedServiceGetChangesError = DataFeedServiceGetChangesErrors[keyof DataFeedServiceGetChangesErrors];
+
+export type DataFeedServiceGetChangesResponses = {
+    /**
+     * A successful response.
+     */
+    200: PcktApiV1DataFeedServiceGetChangesResponse;
+};
+
+export type DataFeedServiceGetChangesResponse = DataFeedServiceGetChangesResponses[keyof DataFeedServiceGetChangesResponses];
+
+export type DataFeedServiceStreamChangesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only send the events of these topics. Repeat the parameter for several
+         * topics. All topics when empty.
+         */
+        topics?: Array<'stockx/product' | 'goat/product' | 'stockx/price' | 'goat/price' | 'shopify/product'>;
+        /**
+         * Resume after this event ID, replaying the events published since then
+         * (up to the last 1,000). The `Last-Event-ID` header takes precedence, and
+         * `EventSource` sends it by itself when it reconnects. Only new events are
+         * sent when both are empty; use `0-0` to receive the whole history.
+         */
+        last_event_id?: string;
+    };
+    url: '/v1/changes/stream';
+};
+
+export type DataFeedServiceStreamChangesErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type DataFeedServiceStreamChangesError = DataFeedServiceStreamChangesErrors[keyof DataFeedServiceStreamChangesErrors];
+
+export type DataFeedServiceStreamChangesResponses = {
+    /**
+     * A stream of server-sent events, the data of each event being a JSON-encoded response.
+     */
+    200: unknown;
+};
 
 export type Chrono24ServiceGetProductData = {
     body?: never;
@@ -8891,42 +9002,6 @@ export type SnkrsServiceGetUpcomingResponses = {
 };
 
 export type SnkrsServiceGetUpcomingResponse2 = SnkrsServiceGetUpcomingResponses[keyof SnkrsServiceGetUpcomingResponses];
-
-export type SseServiceStreamData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Only send the events of these topics. Repeat the parameter for several
-         * topics. All topics when empty.
-         */
-        topics?: Array<'stockx/product' | 'goat/product' | 'stockx/price' | 'goat/price' | 'shopify/product'>;
-        /**
-         * Resume after this event ID, replaying the events published since then
-         * (up to the last 1,000). The `Last-Event-ID` header takes precedence, and
-         * `EventSource` sends it by itself when it reconnects. Only new events are
-         * sent when both are empty; use `0-0` to receive the whole history.
-         */
-        last_event_id?: string;
-    };
-    url: '/v1/sse';
-};
-
-export type SseServiceStreamErrors = {
-    /**
-     * An unexpected error response.
-     */
-    default: GoogleRpcStatus;
-};
-
-export type SseServiceStreamError = SseServiceStreamErrors[keyof SseServiceStreamErrors];
-
-export type SseServiceStreamResponses = {
-    /**
-     * A stream of server-sent events, the data of each event being a JSON-encoded response.
-     */
-    200: unknown;
-};
 
 export type StockXServiceGetAskBidData = {
     body?: never;
