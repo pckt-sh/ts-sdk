@@ -5111,6 +5111,90 @@ export type PcktApiV1CatalogGoatSearchResponse = {
     results?: Array<PcktApiV1CatalogGoatSearchProduct>;
 };
 
+export type PcktApiV1CatalogPoizonServiceGetProductsRequest = {
+    /**
+     * Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either
+     * comma-separated (`ids=1,2`) or repeated (`ids=1&ids=2`).
+     */
+    ids: Array<string>;
+};
+
+export type PcktApiV1CatalogPoizonServiceGetProductsResponse = {
+    /**
+     * The products found, in the order of the requested `ids`.
+     */
+    products?: Array<PcktApiV1PoizonProduct>;
+    /**
+     * Requested IDs that are not in the cache.
+     */
+    missing?: Array<string>;
+};
+
+export type PcktApiV1CatalogPoizonServiceSearchRequest = {
+    /**
+     * Keywords matched against the product title, brand and SKU. Omit to browse the catalog.
+     */
+    query?: string;
+    /**
+     * Page to retrieve, starting at 1, with 15 products per page (default: 1). A search returns at
+     * most 400 products, so pages past 27 are always empty.
+     */
+    page?: number;
+    /**
+     * A MeiliSearch-compatible filter query. The following fields can be filtered:
+     * id, brand, sku, category, barcodes, rank, release_date
+     */
+    filter?: string;
+    /**
+     * Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on
+     * `YYYY-MM-DD` dates.
+     */
+    sort?: 'id:asc' | 'id:desc' | 'rank:asc' | 'rank:desc' | 'release_date:asc' | 'release_date:desc';
+};
+
+export type PcktApiV1CatalogPoizonServiceSearchResponse = {
+    results?: Array<PcktApiV1CatalogPoizonServiceSearchResponseItem>;
+    metadata?: PcktApiV1SearchMetadata;
+};
+
+/**
+ * A product matching the search. Use its `id` with the products endpoint for variants and prices.
+ */
+export type PcktApiV1CatalogPoizonServiceSearchResponseItem = {
+    /**
+     * Barcodes of every variant of the product.
+     */
+    barcodes?: Array<string>;
+    brand?: string;
+    category?: string;
+    fit?: string;
+    /**
+     * Poizon product ID (global SPU ID).
+     */
+    id?: string;
+    /**
+     * Position of the product in Poizon's best sellers, `1` being the best seller.
+     */
+    rank?: number;
+    /**
+     * Release date as `YYYY-MM-DD`, empty when Poizon has none.
+     */
+    release_date?: string;
+    /**
+     * Manufacturer style code (article number).
+     */
+    sku?: string;
+    title?: string;
+    /**
+     * URL of the main product image.
+     */
+    image_url?: string;
+    /**
+     * Lowest listed price across all sizes, in whole USD. `0` when no size is listed.
+     */
+    lowest_price?: number;
+};
+
 export type PcktApiV1CatalogShopifyServiceGetProductRequest = {
     /**
      * Shopify product ID, from the `id` of a search result.
@@ -6408,6 +6492,168 @@ export type PcktApiV1NovelshipServiceSearchRequest = {
     page?: number;
 };
 
+/**
+ * A product cached from Poizon, with every variant (size) and its prices in the US seller region.
+ */
+export type PcktApiV1PoizonProduct = {
+    /**
+     * Poizon product ID (global SPU ID).
+     */
+    id?: string;
+    /**
+     * Legacy Dewu SPU ID, used by Poizon's Chinese app.
+     */
+    dw_spu_id?: string;
+    title?: string;
+    /**
+     * Manufacturer style code (article number).
+     */
+    sku?: string;
+    brand?: string;
+    /**
+     * Poizon brand ID.
+     */
+    brand_id?: string;
+    /**
+     * Most specific category, the last entry of `categories`.
+     */
+    category?: string;
+    /**
+     * Category path, from the broadest to the most specific.
+     */
+    categories?: Array<string>;
+    /**
+     * Target audience of the product.
+     */
+    fit?: string;
+    /**
+     * Release date as `YYYY-MM-DD`, empty when Poizon has none.
+     */
+    release_date?: string;
+    colorway?: string;
+    /**
+     * Whether Poizon authenticates this product before shipping it.
+     */
+    authentication?: boolean;
+    /**
+     * URL of the main product image.
+     */
+    image_url?: string;
+    /**
+     * URLs of every product image.
+     */
+    gallery?: Array<string>;
+    /**
+     * Product attributes listed by Poizon, keyed by attribute name.
+     */
+    traits?: {
+        [key: string]: string;
+    };
+    /**
+     * Every variant (size) of the product, with its prices.
+     */
+    variants?: Array<PcktApiV1PoizonProductVariant>;
+    /**
+     * Position of the product in Poizon's best sellers, `1` being the best seller. `0` when the product
+     * is not ranked.
+     */
+    rank?: number;
+    /**
+     * Number of sales of the product, all sizes included, over the last 30 days.
+     */
+    sales_30_days?: number;
+    /**
+     * When the product was first cached.
+     */
+    created_at?: string;
+    /**
+     * When the product details were last refreshed. Prices are refreshed separately, see
+     * `variants.updated_at`.
+     */
+    updated_at?: string;
+};
+
+export type PcktApiV1PoizonProductBarcode = {
+    identifier?: string;
+    /**
+     * The barcode standard.
+     */
+    type?: string;
+};
+
+/**
+ * A size expressed in one size system.
+ */
+export type PcktApiV1PoizonProductSize = {
+    size?: string;
+    /**
+     * The size system.
+     */
+    type?: string;
+};
+
+/**
+ * A purchasable variation of the product, usually a size.
+ */
+export type PcktApiV1PoizonProductVariant = {
+    /**
+     * Poizon variant ID (global SKU ID).
+     */
+    id?: string;
+    /**
+     * Legacy Dewu SKU ID, used by Poizon's Chinese app.
+     */
+    dw_sku_id?: string;
+    /**
+     * Color of the variant, empty when the product comes in a single color.
+     */
+    color?: string;
+    /**
+     * Size label as displayed by Poizon.
+     */
+    size?: string;
+    /**
+     * The same size converted to other size systems.
+     */
+    sizes?: Array<PcktApiV1PoizonProductSize>;
+    /**
+     * Barcodes (UPC, EAN...) known for this variant.
+     */
+    barcodes?: Array<PcktApiV1PoizonProductBarcode>;
+    /**
+     * Display order of the variant on Poizon, smallest size first.
+     */
+    order?: number;
+    /**
+     * Lowest listed price, in whole USD. `0` when no seller lists this size.
+     */
+    lowest_price?: number;
+    /**
+     * Average sale price over the last 30 days on the CN market, in whole USD.
+     */
+    average_price_30_days?: number;
+    /**
+     * Lowest historical average sale price, in whole USD.
+     */
+    lowest_average_price?: number;
+    /**
+     * Estimated seller payout when selling at `lowest_price`, in whole USD.
+     */
+    predicted_payout?: number;
+    /**
+     * Number of sales of this size over the last 30 days.
+     */
+    sales_30_days?: number;
+    /**
+     * Whether the size can currently be bought on Poizon.
+     */
+    available?: boolean;
+    /**
+     * When the prices of this variant were last refreshed.
+     */
+    updated_at?: string;
+};
+
 export type PcktApiV1PoizonProductPayload = {
     /**
      * Poizon SPU Id (required)
@@ -6516,6 +6762,20 @@ export type PcktApiV1SseChunk = {
     data?: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * Search engine metadata
+ */
+export type PcktApiV1SearchMetadata = {
+    /**
+     * Total number of results matching the query and filters
+     */
+    total?: number;
+    /**
+     * Time spent in ms doing the search
+     */
+    processing_time_ms?: number;
 };
 
 /**
@@ -7291,6 +7551,82 @@ export type CatalogGoatServiceSearchResponses = {
 };
 
 export type CatalogGoatServiceSearchResponse = CatalogGoatServiceSearchResponses[keyof CatalogGoatServiceSearchResponses];
+
+export type CatalogPoizonServiceGetProductsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either
+         * comma-separated (`ids=1,2`) or repeated (`ids=1&ids=2`).
+         */
+        ids: Array<string>;
+    };
+    url: '/v1/catalog/poizon/products';
+};
+
+export type CatalogPoizonServiceGetProductsErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type CatalogPoizonServiceGetProductsError = CatalogPoizonServiceGetProductsErrors[keyof CatalogPoizonServiceGetProductsErrors];
+
+export type CatalogPoizonServiceGetProductsResponses = {
+    /**
+     * A successful response.
+     */
+    200: PcktApiV1CatalogPoizonServiceGetProductsResponse;
+};
+
+export type CatalogPoizonServiceGetProductsResponse = CatalogPoizonServiceGetProductsResponses[keyof CatalogPoizonServiceGetProductsResponses];
+
+export type CatalogPoizonServiceSearchData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Keywords matched against the product title, brand and SKU. Omit to browse the catalog.
+         */
+        query?: string;
+        /**
+         * Page to retrieve, starting at 1, with 15 products per page (default: 1). A search returns at
+         * most 400 products, so pages past 27 are always empty.
+         */
+        page?: number;
+        /**
+         * A MeiliSearch-compatible filter query. The following fields can be filtered:
+         * id, brand, sku, category, barcodes, rank, release_date
+         */
+        filter?: string;
+        /**
+         * Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on
+         * `YYYY-MM-DD` dates.
+         */
+        sort?: 'id:asc' | 'id:desc' | 'rank:asc' | 'rank:desc' | 'release_date:asc' | 'release_date:desc';
+    };
+    url: '/v1/catalog/poizon/search';
+};
+
+export type CatalogPoizonServiceSearchErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type CatalogPoizonServiceSearchError = CatalogPoizonServiceSearchErrors[keyof CatalogPoizonServiceSearchErrors];
+
+export type CatalogPoizonServiceSearchResponses = {
+    /**
+     * A successful response.
+     */
+    200: PcktApiV1CatalogPoizonServiceSearchResponse;
+};
+
+export type CatalogPoizonServiceSearchResponse = CatalogPoizonServiceSearchResponses[keyof CatalogPoizonServiceSearchResponses];
 
 export type CatalogShopifyServiceGetProductData = {
     body?: never;

@@ -923,6 +923,148 @@
         "x-request-cost": 30
       }
     },
+    "/v1/catalog/poizon/products": {
+      "get": {
+        "tags": [
+          "Cached Poizon"
+        ],
+        "summary": "Get products",
+        "description": "Get up to 10 cached Poizon products by ID, with every size, its barcodes, and its US seller\nprices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.",
+        "operationId": "CatalogPoizonService_GetProducts",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "int64"
+              },
+              "examples": [
+                [
+                  "10001237506"
+                ]
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pckt.api.v1.CatalogPoizonServiceGetProductsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          }
+        },
+        "x-request-cost": 50
+      }
+    },
+    "/v1/catalog/poizon/search": {
+      "get": {
+        "tags": [
+          "Cached Poizon"
+        ],
+        "summary": "Search products",
+        "description": "Search cached Poizon products by title, brand or SKU, 15 products per page and 400 at most.\nResults are sorted by best sellers unless `sort` is set. Use the returned `id` with the products\nendpoint to get sizes and prices.",
+        "operationId": "CatalogPoizonService_Search",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Keywords matched against the product title, brand and SKU. Omit to browse the catalog.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Air Force 1"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page to retrieve, starting at 1, with 15 products per page (default: 1). A search returns at\nmost 400 products, so pages past 27 are always empty.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "examples": [
+                1
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, sku, category, barcodes, rank, release_date",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "sku IN [\"CW2288-111\", \"PPMT-2611-0005\"]"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on\n`YYYY-MM-DD` dates.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id:asc",
+                "id:desc",
+                "rank:asc",
+                "rank:desc",
+                "release_date:asc",
+                "release_date:desc"
+              ],
+              "examples": [
+                "rank:asc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pckt.api.v1.CatalogPoizonServiceSearchResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          }
+        },
+        "x-request-cost": 50
+      }
+    },
     "/v1/catalog/shopify/product": {
       "get": {
         "tags": [
@@ -28384,6 +28526,194 @@
           }
         }
       },
+      "pckt.api.v1.CatalogPoizonServiceGetProductsRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "int64"
+            },
+            "examples": [
+              [
+                "10001237506"
+              ]
+            ]
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "pckt.api.v1.CatalogPoizonServiceGetProductsResponse": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "description": "The products found, in the order of the requested `ids`.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct"
+            }
+          },
+          "missing": {
+            "description": "Requested IDs that are not in the cache.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "int64"
+            },
+            "examples": [
+              []
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.CatalogPoizonServiceSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Keywords matched against the product title, brand and SKU. Omit to browse the catalog.",
+            "type": "string",
+            "examples": [
+              "Air Force 1"
+            ]
+          },
+          "page": {
+            "description": "Page to retrieve, starting at 1, with 15 products per page (default: 1). A search returns at\nmost 400 products, so pages past 27 are always empty.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "examples": [
+              1
+            ]
+          },
+          "filter": {
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, sku, category, barcodes, rank, release_date",
+            "type": "string",
+            "examples": [
+              "sku IN [\"CW2288-111\", \"PPMT-2611-0005\"]"
+            ]
+          },
+          "sort": {
+            "description": "Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on\n`YYYY-MM-DD` dates.",
+            "type": "string",
+            "enum": [
+              "id:asc",
+              "id:desc",
+              "rank:asc",
+              "rank:desc",
+              "release_date:asc",
+              "release_date:desc"
+            ],
+            "examples": [
+              "rank:asc"
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.CatalogPoizonServiceSearchResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.CatalogPoizonServiceSearchResponse.Item"
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/pckt.api.v1.SearchMetadata"
+          }
+        }
+      },
+      "pckt.api.v1.CatalogPoizonServiceSearchResponse.Item": {
+        "description": "A product matching the search. Use its `id` with the products endpoint for variants and prices.",
+        "type": "object",
+        "properties": {
+          "barcodes": {
+            "description": "Barcodes of every variant of the product.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "examples": [
+              [
+                "0192500786918"
+              ]
+            ]
+          },
+          "brand": {
+            "type": "string",
+            "examples": [
+              "Nike"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "examples": [
+              "Skate Shoes"
+            ]
+          },
+          "fit": {
+            "type": "string",
+            "examples": [
+              "Men's"
+            ]
+          },
+          "id": {
+            "description": "Poizon product ID (global SPU ID).",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "10001237506"
+            ]
+          },
+          "rank": {
+            "description": "Position of the product in Poizon's best sellers, `1` being the best seller.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              14
+            ]
+          },
+          "release_date": {
+            "description": "Release date as `YYYY-MM-DD`, empty when Poizon has none.",
+            "type": "string",
+            "examples": [
+              "2020-01-02"
+            ]
+          },
+          "sku": {
+            "description": "Manufacturer style code (article number).",
+            "type": "string",
+            "examples": [
+              "CW2288-111"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "examples": [
+              "Nike Air Force 1 Low '07 'Triple White'"
+            ]
+          },
+          "image_url": {
+            "description": "URL of the main product image.",
+            "type": "string",
+            "examples": [
+              "https://cdn.poizon.com/pro-img/origin-img/20260703/dc5a5e9bac6c49afa2c6a34f25747312.jpg"
+            ]
+          },
+          "lowest_price": {
+            "description": "Lowest listed price across all sizes, in whole USD. `0` when no size is listed.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              66
+            ]
+          }
+        }
+      },
       "pckt.api.v1.CatalogShopifyServiceGetProductRequest": {
         "type": "object",
         "properties": {
@@ -31975,6 +32305,305 @@
           "query"
         ]
       },
+      "pckt.api.v1.PoizonProduct": {
+        "description": "A product cached from Poizon, with every variant (size) and its prices in the US seller region.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Poizon product ID (global SPU ID).",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "10001237506"
+            ]
+          },
+          "dw_spu_id": {
+            "description": "Legacy Dewu SPU ID, used by Poizon's Chinese app.",
+            "type": "string",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string",
+            "examples": [
+              "Nike Air Force 1 Low '07 'Triple White'"
+            ]
+          },
+          "sku": {
+            "description": "Manufacturer style code (article number).",
+            "type": "string",
+            "examples": [
+              "CW2288-111"
+            ]
+          },
+          "brand": {
+            "type": "string",
+            "examples": [
+              "Nike"
+            ]
+          },
+          "brand_id": {
+            "description": "Poizon brand ID.",
+            "type": "string",
+            "format": "int64"
+          },
+          "category": {
+            "description": "Most specific category, the last entry of `categories`.",
+            "type": "string",
+            "examples": [
+              "Skate Shoes"
+            ]
+          },
+          "categories": {
+            "description": "Category path, from the broadest to the most specific.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "examples": [
+              [
+                "Shoes",
+                "Sneakers",
+                "Skate Shoes"
+              ]
+            ]
+          },
+          "fit": {
+            "description": "Target audience of the product.",
+            "type": "string",
+            "examples": [
+              "Men's"
+            ]
+          },
+          "release_date": {
+            "description": "Release date as `YYYY-MM-DD`, empty when Poizon has none.",
+            "type": "string",
+            "examples": [
+              "2020-01-02"
+            ]
+          },
+          "colorway": {
+            "type": "string",
+            "examples": [
+              "White/White"
+            ]
+          },
+          "authentication": {
+            "description": "Whether Poizon authenticates this product before shipping it.",
+            "type": "boolean",
+            "examples": [
+              true
+            ]
+          },
+          "image_url": {
+            "description": "URL of the main product image.",
+            "type": "string"
+          },
+          "gallery": {
+            "description": "URLs of every product image.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "traits": {
+            "description": "Product attributes listed by Poizon, keyed by attribute name.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "examples": [
+              {
+                "Upper Material": "Leather"
+              }
+            ]
+          },
+          "variants": {
+            "description": "Every variant (size) of the product, with its prices.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Variant"
+            }
+          },
+          "rank": {
+            "description": "Position of the product in Poizon's best sellers, `1` being the best seller. `0` when the product\nis not ranked.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "examples": [
+              14
+            ]
+          },
+          "sales_30_days": {
+            "description": "Number of sales of the product, all sizes included, over the last 30 days.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "examples": [
+              5120
+            ]
+          },
+          "created_at": {
+            "description": "When the product was first cached.",
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-11-20T08:00:00Z"
+            ]
+          },
+          "updated_at": {
+            "description": "When the product details were last refreshed. Prices are refreshed separately, see\n`variants.updated_at`.",
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-12-01T12:00:00Z"
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.PoizonProduct.Barcode": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "examples": [
+              "0194500874516"
+            ]
+          },
+          "type": {
+            "description": "The barcode standard.",
+            "type": "string",
+            "examples": [
+              "UPC"
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.PoizonProduct.Size": {
+        "description": "A size expressed in one size system.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "examples": [
+              "42.5"
+            ]
+          },
+          "type": {
+            "description": "The size system.",
+            "type": "string",
+            "examples": [
+              "EU"
+            ]
+          }
+        }
+      },
+      "pckt.api.v1.PoizonProduct.Variant": {
+        "description": "A purchasable variation of the product, usually a size.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Poizon variant ID (global SKU ID).",
+            "type": "string",
+            "format": "int64"
+          },
+          "dw_sku_id": {
+            "description": "Legacy Dewu SKU ID, used by Poizon's Chinese app.",
+            "type": "string",
+            "format": "int64"
+          },
+          "color": {
+            "description": "Color of the variant, empty when the product comes in a single color.",
+            "type": "string",
+            "examples": [
+              "White"
+            ]
+          },
+          "size": {
+            "description": "Size label as displayed by Poizon.",
+            "type": "string",
+            "examples": [
+              "US Men 9"
+            ]
+          },
+          "sizes": {
+            "description": "The same size converted to other size systems.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Size"
+            }
+          },
+          "barcodes": {
+            "description": "Barcodes (UPC, EAN...) known for this variant.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Barcode"
+            }
+          },
+          "order": {
+            "description": "Display order of the variant on Poizon, smallest size first.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              12
+            ]
+          },
+          "lowest_price": {
+            "description": "Lowest listed price, in whole USD. `0` when no seller lists this size.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              112
+            ]
+          },
+          "average_price_30_days": {
+            "description": "Average sale price over the last 30 days on the CN market, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              105
+            ]
+          },
+          "lowest_average_price": {
+            "description": "Lowest historical average sale price, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              98
+            ]
+          },
+          "predicted_payout": {
+            "description": "Estimated seller payout when selling at `lowest_price`, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              89
+            ]
+          },
+          "sales_30_days": {
+            "description": "Number of sales of this size over the last 30 days.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              340
+            ]
+          },
+          "available": {
+            "description": "Whether the size can currently be bought on Poizon.",
+            "type": "boolean",
+            "examples": [
+              true
+            ]
+          },
+          "updated_at": {
+            "description": "When the prices of this variant were last refreshed.",
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-12-01T12:00:00Z"
+            ]
+          }
+        }
+      },
       "pckt.api.v1.PoizonProductPayload": {
         "type": "object",
         "properties": {
@@ -32178,6 +32807,22 @@
                 }
               }
             ]
+          }
+        }
+      },
+      "pckt.api.v1.SearchMetadata": {
+        "description": "Search engine metadata",
+        "type": "object",
+        "properties": {
+          "total": {
+            "description": "Total number of results matching the query and filters",
+            "type": "integer",
+            "format": "int32"
+          },
+          "processing_time_ms": {
+            "description": "Time spent in ms doing the search",
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -32908,6 +33553,13 @@
       "description": "Cached GOAT sneaker data for products, prices, and marketplace insights. Data is at most 24 hours\nold, with faster performance at a fraction of the cost.",
       "externalDocs": {
         "url": "https://pckt.sh/docs/cached-goat"
+      }
+    },
+    {
+      "name": "Cached Poizon",
+      "description": "Cached Poizon (Dewu) catalog with products, sizes, barcodes, and US seller prices, payouts and\n30-day sales. Data is served from our cache for fast, low-cost queries.",
+      "externalDocs": {
+        "url": "https://pckt.sh/docs/cached-poizon"
       }
     },
     {
