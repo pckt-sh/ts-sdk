@@ -4304,6 +4304,99 @@
         "x-request-cost": 150
       }
     },
+    "/v1/poizon/trends": {
+      "get": {
+        "tags": [
+          "Poizon"
+        ],
+        "summary": "Get product trends",
+        "description": "Get the product trends information like sale volume, velocity, demand.\nPer product or per-size.",
+        "operationId": "PoizonService_GetProductTrends",
+        "parameters": [
+          {
+            "name": "spu_id",
+            "in": "query",
+            "description": "Poizon SPU ID (required).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "int64",
+              "examples": [
+                "53463640"
+              ]
+            }
+          },
+          {
+            "name": "sku_id",
+            "in": "query",
+            "description": "Poizon SKU ID for filtering a specific size.",
+            "schema": {
+              "type": "string",
+              "format": "int64",
+              "examples": [
+                "556253"
+              ]
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "description": "The range to retrieve trending data from (default: POIZON_RANGE_3M)",
+            "schema": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonRange",
+              "examples": [
+                "POIZON_RANGE_2W"
+              ]
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "description": "The region to get data from (default: POIZON_REGION_US)",
+            "schema": {
+              "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
+              "examples": [
+                "POIZON_REGION_US"
+              ]
+            }
+          },
+          {
+            "name": "tab_index",
+            "in": "query",
+            "description": "Tab Index (default: GLOBAL)",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "GLOBAL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pckt.api.v1.RawResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          }
+        },
+        "x-request-cost": 200
+      }
+    },
     "/v1/shopify/product": {
       "get": {
         "tags": [
@@ -32683,13 +32776,71 @@
           "spu_id"
         ]
       },
+      "pckt.api.v1.PoizonProductTrendInfoPayload": {
+        "type": "object",
+        "properties": {
+          "spu_id": {
+            "description": "Poizon SPU ID (required).",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "53463640"
+            ]
+          },
+          "sku_id": {
+            "description": "Poizon SKU ID for filtering a specific size.",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "556253"
+            ]
+          },
+          "range": {
+            "$ref": "#/components/schemas/pckt.api.v1.PoizonRange",
+            "description": "The range to retrieve trending data from (default: POIZON_RANGE_3M)",
+            "examples": [
+              "POIZON_RANGE_2W"
+            ]
+          },
+          "region": {
+            "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
+            "description": "The region to get data from (default: POIZON_REGION_US)",
+            "examples": [
+              "POIZON_REGION_US"
+            ]
+          },
+          "tab_index": {
+            "description": "Tab Index (default: GLOBAL)",
+            "type": "string",
+            "examples": [
+              "GLOBAL"
+            ]
+          }
+        },
+        "required": [
+          "spu_id"
+        ]
+      },
+      "pckt.api.v1.PoizonRange": {
+        "description": "- `POIZON_RANGE_2W`: 2 weeks\n- `POIZON_RANGE_3M`: 3 months\n- `POIZON_RANGE_6M`: 6 months\n- `POIZON_RANGE_1Y`: 1 year\n- `POIZON_RANGE_YTD`: Year to date",
+        "type": "string",
+        "enum": [
+          "POIZON_RANGE_UNSPECIFIED",
+          "POIZON_RANGE_2W",
+          "POIZON_RANGE_3M",
+          "POIZON_RANGE_6M",
+          "POIZON_RANGE_1Y",
+          "POIZON_RANGE_YTD"
+        ]
+      },
       "pckt.api.v1.PoizonRegion": {
         "type": "string",
         "enum": [
           "POIZON_REGION_UNSPECIFIED",
           "POIZON_REGION_US",
           "POIZON_REGION_HK",
-          "POIZON_REGION_KR"
+          "POIZON_REGION_KR",
+          "POIZON_REGION_CN"
         ]
       },
       "pckt.api.v1.PoizonSalesHistoryPayload": {

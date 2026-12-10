@@ -6672,7 +6672,39 @@ export type PcktApiV1PoizonProductPayload = {
     region?: PcktApiV1PoizonRegion;
 };
 
-export type PcktApiV1PoizonRegion = 'POIZON_REGION_UNSPECIFIED' | 'POIZON_REGION_US' | 'POIZON_REGION_HK' | 'POIZON_REGION_KR';
+export type PcktApiV1PoizonProductTrendInfoPayload = {
+    /**
+     * Poizon SPU ID (required).
+     */
+    spu_id: string;
+    /**
+     * Poizon SKU ID for filtering a specific size.
+     */
+    sku_id?: string;
+    /**
+     * The range to retrieve trending data from (default: POIZON_RANGE_3M)
+     */
+    range?: PcktApiV1PoizonRange;
+    /**
+     * The region to get data from (default: POIZON_REGION_US)
+     */
+    region?: PcktApiV1PoizonRegion;
+    /**
+     * Tab Index (default: GLOBAL)
+     */
+    tab_index?: string;
+};
+
+/**
+ * - `POIZON_RANGE_2W`: 2 weeks
+ * - `POIZON_RANGE_3M`: 3 months
+ * - `POIZON_RANGE_6M`: 6 months
+ * - `POIZON_RANGE_1Y`: 1 year
+ * - `POIZON_RANGE_YTD`: Year to date
+ */
+export type PcktApiV1PoizonRange = 'POIZON_RANGE_UNSPECIFIED' | 'POIZON_RANGE_2W' | 'POIZON_RANGE_3M' | 'POIZON_RANGE_6M' | 'POIZON_RANGE_1Y' | 'POIZON_RANGE_YTD';
+
+export type PcktApiV1PoizonRegion = 'POIZON_REGION_UNSPECIFIED' | 'POIZON_REGION_US' | 'POIZON_REGION_HK' | 'POIZON_REGION_KR' | 'POIZON_REGION_CN';
 
 export type PcktApiV1PoizonSalesHistoryPayload = {
     /**
@@ -9191,6 +9223,52 @@ export type PoizonServiceGetProductSizesResponses = {
 };
 
 export type PoizonServiceGetProductSizesResponse2 = PoizonServiceGetProductSizesResponses[keyof PoizonServiceGetProductSizesResponses];
+
+export type PoizonServiceGetProductTrendsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Poizon SPU ID (required).
+         */
+        spu_id: string;
+        /**
+         * Poizon SKU ID for filtering a specific size.
+         */
+        sku_id?: string;
+        /**
+         * The range to retrieve trending data from (default: POIZON_RANGE_3M)
+         */
+        range?: PcktApiV1PoizonRange;
+        /**
+         * The region to get data from (default: POIZON_REGION_US)
+         */
+        region?: PcktApiV1PoizonRegion;
+        /**
+         * Tab Index (default: GLOBAL)
+         */
+        tab_index?: string;
+    };
+    url: '/v1/poizon/trends';
+};
+
+export type PoizonServiceGetProductTrendsErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type PoizonServiceGetProductTrendsError = PoizonServiceGetProductTrendsErrors[keyof PoizonServiceGetProductTrendsErrors];
+
+export type PoizonServiceGetProductTrendsResponses = {
+    /**
+     * A successful response.
+     */
+    200: PcktApiV1RawResponse;
+};
+
+export type PoizonServiceGetProductTrendsResponse = PoizonServiceGetProductTrendsResponses[keyof PoizonServiceGetProductTrendsResponses];
 
 export type ShopifyServiceGetProductData = {
     body?: never;
