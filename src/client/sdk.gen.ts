@@ -111,8 +111,8 @@ export const catalogGoatServiceSearch = <ThrowOnError extends boolean = false>(o
 /**
  * Get products
  *
- * Get up to 10 cached Poizon products by ID, with every size, its barcodes, and its US seller
- * prices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.
+ * Get up to 10 cached Poizon products by ID, with every size and its lowest price, plus the
+ * product US seller prices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.
  */
 export const catalogPoizonServiceGetProducts = <ThrowOnError extends boolean = false>(options: Options<CatalogPoizonServiceGetProductsData, ThrowOnError>): RequestResult<CatalogPoizonServiceGetProductsResponses, CatalogPoizonServiceGetProductsErrors, ThrowOnError> => (options.client ?? client).get<CatalogPoizonServiceGetProductsResponses, CatalogPoizonServiceGetProductsErrors, ThrowOnError>({ url: '/v1/catalog/poizon/products', ...options });
 

@@ -5139,7 +5139,7 @@ export type PcktApiV1CatalogGoatSearchResponse = {
 
 export type PcktApiV1CatalogPoizonServiceGetProductsRequest = {
     /**
-     * Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either
+     * Poizon product IDs (SPU IDs), from the `id` of search results. Up to 10, either
      * comma-separated (`ids=1,2`) or repeated (`ids=1&ids=2`).
      */
     ids: Array<string>;
@@ -5168,7 +5168,7 @@ export type PcktApiV1CatalogPoizonServiceSearchRequest = {
     page?: number;
     /**
      * A MeiliSearch-compatible filter query. The following fields can be filtered:
-     * id, brand, sku, category, barcodes, rank, release_date
+     * id, brand, brand_id, sku, category, rank, release_date
      */
     filter?: string;
     /**
@@ -5187,15 +5187,14 @@ export type PcktApiV1CatalogPoizonServiceSearchResponse = {
  * A product matching the search. Use its `id` with the products endpoint for variants and prices.
  */
 export type PcktApiV1CatalogPoizonServiceSearchResponseItem = {
-    /**
-     * Barcodes of every variant of the product.
-     */
-    barcodes?: Array<string>;
     brand?: string;
-    category?: string;
-    fit?: string;
     /**
-     * Poizon product ID (global SPU ID).
+     * Poizon brand ID.
+     */
+    brand_id?: string;
+    category?: string;
+    /**
+     * Poizon product ID (SPU ID).
      */
     id?: string;
     /**
@@ -6520,16 +6519,17 @@ export type PcktApiV1NovelshipServiceSearchRequest = {
 
 /**
  * A product cached from Poizon, with every variant (size) and its prices in the US seller region.
+ * Sales and prices are those of the CN market, where Poizon sells.
  */
 export type PcktApiV1PoizonProduct = {
     /**
-     * Poizon product ID (global SPU ID).
+     * Poizon product ID (SPU ID), used by every Poizon endpoint.
      */
     id?: string;
     /**
-     * Legacy Dewu SPU ID, used by Poizon's Chinese app.
+     * Poizon cross-region product ID (global SPU ID).
      */
-    dw_spu_id?: string;
+    global_spu_id?: string;
     title?: string;
     /**
      * Manufacturer style code (article number).
@@ -6549,18 +6549,10 @@ export type PcktApiV1PoizonProduct = {
      */
     categories?: Array<string>;
     /**
-     * Target audience of the product.
-     */
-    fit?: string;
-    /**
      * Release date as `YYYY-MM-DD`, empty when Poizon has none.
      */
     release_date?: string;
     colorway?: string;
-    /**
-     * Whether Poizon authenticates this product before shipping it.
-     */
-    authentication?: boolean;
     /**
      * URL of the main product image.
      */
@@ -6576,7 +6568,7 @@ export type PcktApiV1PoizonProduct = {
         [key: string]: string;
     };
     /**
-     * Every variant (size) of the product, with its prices.
+     * Every variant (size) of the product, with its lowest price.
      */
     variants?: Array<PcktApiV1PoizonProductVariant>;
     /**
@@ -6589,22 +6581,35 @@ export type PcktApiV1PoizonProduct = {
      */
     sales_30_days?: number;
     /**
-     * When the product was first cached.
+     * Lowest listed price across all sizes, in whole USD. `0` when no size is listed.
      */
-    created_at?: string;
+    lowest_price?: number;
+    /**
+     * Average sale price over the last 30 days, in whole USD.
+     */
+    average_price_30_days?: number;
+    /**
+     * Lowest sale price over the last 30 days, in whole USD.
+     */
+    lowest_sale_price_30_days?: number;
+    /**
+     * Highest sale price over the last 30 days, in whole USD.
+     */
+    highest_sale_price_30_days?: number;
+    /**
+     * Estimated seller payout range when selling at the buy box price, in whole USD.
+     */
+    predicted_payout_min?: number;
+    predicted_payout_max?: number;
+    /**
+     * Estimated number of sales over the next 30 days at the buy box price.
+     */
+    predicted_sales_30_days?: number;
     /**
      * When the product details were last refreshed. Prices are refreshed separately, see
      * `variants.updated_at`.
      */
     updated_at?: string;
-};
-
-export type PcktApiV1PoizonProductBarcode = {
-    identifier?: string;
-    /**
-     * The barcode standard.
-     */
-    type?: string;
 };
 
 /**
@@ -6623,13 +6628,9 @@ export type PcktApiV1PoizonProductSize = {
  */
 export type PcktApiV1PoizonProductVariant = {
     /**
-     * Poizon variant ID (global SKU ID).
+     * Poizon variant ID (SKU ID).
      */
     id?: string;
-    /**
-     * Legacy Dewu SKU ID, used by Poizon's Chinese app.
-     */
-    dw_sku_id?: string;
     /**
      * Color of the variant, empty when the product comes in a single color.
      */
@@ -6639,13 +6640,9 @@ export type PcktApiV1PoizonProductVariant = {
      */
     size?: string;
     /**
-     * The same size converted to other size systems.
+     * The same size in every size system (US Men, US Women, EU, UK, JP, KR...).
      */
     sizes?: Array<PcktApiV1PoizonProductSize>;
-    /**
-     * Barcodes (UPC, EAN...) known for this variant.
-     */
-    barcodes?: Array<PcktApiV1PoizonProductBarcode>;
     /**
      * Display order of the variant on Poizon, smallest size first.
      */
@@ -6654,22 +6651,6 @@ export type PcktApiV1PoizonProductVariant = {
      * Lowest listed price, in whole USD. `0` when no seller lists this size.
      */
     lowest_price?: number;
-    /**
-     * Average sale price over the last 30 days on the CN market, in whole USD.
-     */
-    average_price_30_days?: number;
-    /**
-     * Lowest historical average sale price, in whole USD.
-     */
-    lowest_average_price?: number;
-    /**
-     * Estimated seller payout when selling at `lowest_price`, in whole USD.
-     */
-    predicted_payout?: number;
-    /**
-     * Number of sales of this size over the last 30 days.
-     */
-    sales_30_days?: number;
     /**
      * Whether the size can currently be bought on Poizon.
      */
@@ -7582,7 +7563,7 @@ export type CatalogPoizonServiceGetProductsData = {
     path?: never;
     query: {
         /**
-         * Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either
+         * Poizon product IDs (SPU IDs), from the `id` of search results. Up to 10, either
          * comma-separated (`ids=1,2`) or repeated (`ids=1&ids=2`).
          */
         ids: Array<string>;
@@ -7623,7 +7604,7 @@ export type CatalogPoizonServiceSearchData = {
         page?: number;
         /**
          * A MeiliSearch-compatible filter query. The following fields can be filtered:
-         * id, brand, sku, category, barcodes, rank, release_date
+         * id, brand, brand_id, sku, category, rank, release_date
          */
         filter?: string;
         /**

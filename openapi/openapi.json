@@ -929,13 +929,13 @@
           "Cached Poizon"
         ],
         "summary": "Get products",
-        "description": "Get up to 10 cached Poizon products by ID, with every size, its barcodes, and its US seller\nprices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.",
+        "description": "Get up to 10 cached Poizon products by ID, with every size and its lowest price, plus the\nproduct US seller prices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.",
         "operationId": "CatalogPoizonService_GetProducts",
         "parameters": [
           {
             "name": "ids",
             "in": "query",
-            "description": "Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
+            "description": "Poizon product IDs (SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
             "required": true,
             "schema": {
               "type": "array",
@@ -945,7 +945,7 @@
               },
               "examples": [
                 [
-                  "10001237506"
+                  "53463640"
                 ]
               ]
             }
@@ -1012,7 +1012,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, sku, category, barcodes, rank, release_date",
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, rank, release_date",
             "schema": {
               "type": "string",
               "examples": [
@@ -1874,7 +1874,7 @@
               "type": "integer",
               "format": "int32",
               "examples": [
-                47750655
+                46020894
               ]
             }
           },
@@ -4019,7 +4019,7 @@
               "type": "string",
               "format": "int64",
               "examples": [
-                "10001362140"
+                "53463640"
               ]
             }
           },
@@ -4030,7 +4030,7 @@
             "schema": {
               "type": "string",
               "examples": [
-                "1203948572"
+                "1796811391000"
               ]
             }
           },
@@ -4100,7 +4100,7 @@
               "type": "string",
               "format": "int64",
               "examples": [
-                "10001362140"
+                "53463640"
               ]
             }
           },
@@ -4263,7 +4263,7 @@
               "type": "string",
               "format": "int64",
               "examples": [
-                "10001362140"
+                "53463640"
               ]
             }
           },
@@ -28616,7 +28616,7 @@
         "type": "object",
         "properties": {
           "ids": {
-            "description": "Poizon product IDs (global SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
+            "description": "Poizon product IDs (SPU IDs), from the `id` of search results. Up to 10, either\ncomma-separated (`ids=1,2`) or repeated (`ids=1\u0026ids=2`).",
             "type": "array",
             "items": {
               "type": "string",
@@ -28624,7 +28624,7 @@
             },
             "examples": [
               [
-                "10001237506"
+                "53463640"
               ]
             ]
           }
@@ -28676,7 +28676,7 @@
             ]
           },
           "filter": {
-            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, sku, category, barcodes, rank, release_date",
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, rank, release_date",
             "type": "string",
             "examples": [
               "sku IN [\"CW2288-111\", \"PPMT-2611-0005\"]"
@@ -28717,22 +28717,18 @@
         "description": "A product matching the search. Use its `id` with the products endpoint for variants and prices.",
         "type": "object",
         "properties": {
-          "barcodes": {
-            "description": "Barcodes of every variant of the product.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "examples": [
-              [
-                "0192500786918"
-              ]
-            ]
-          },
           "brand": {
             "type": "string",
             "examples": [
               "Nike"
+            ]
+          },
+          "brand_id": {
+            "description": "Poizon brand ID.",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "144"
             ]
           },
           "category": {
@@ -28741,18 +28737,12 @@
               "Skate Shoes"
             ]
           },
-          "fit": {
-            "type": "string",
-            "examples": [
-              "Men's"
-            ]
-          },
           "id": {
-            "description": "Poizon product ID (global SPU ID).",
+            "description": "Poizon product ID (SPU ID).",
             "type": "string",
             "format": "int64",
             "examples": [
-              "10001237506"
+              "53463640"
             ]
           },
           "rank": {
@@ -29900,7 +29890,7 @@
             "type": "integer",
             "format": "int32",
             "examples": [
-              47750655
+              46020894
             ]
           },
           "currency": {
@@ -32392,21 +32382,24 @@
         ]
       },
       "pckt.api.v1.PoizonProduct": {
-        "description": "A product cached from Poizon, with every variant (size) and its prices in the US seller region.",
+        "description": "A product cached from Poizon, with every variant (size) and its prices in the US seller region.\nSales and prices are those of the CN market, where Poizon sells.",
         "type": "object",
         "properties": {
           "id": {
-            "description": "Poizon product ID (global SPU ID).",
+            "description": "Poizon product ID (SPU ID), used by every Poizon endpoint.",
             "type": "string",
             "format": "int64",
             "examples": [
-              "10001237506"
+              "53463640"
             ]
           },
-          "dw_spu_id": {
-            "description": "Legacy Dewu SPU ID, used by Poizon's Chinese app.",
+          "global_spu_id": {
+            "description": "Poizon cross-region product ID (global SPU ID).",
             "type": "string",
-            "format": "int64"
+            "format": "int64",
+            "examples": [
+              "10002552400"
+            ]
           },
           "title": {
             "type": "string",
@@ -32430,7 +32423,10 @@
           "brand_id": {
             "description": "Poizon brand ID.",
             "type": "string",
-            "format": "int64"
+            "format": "int64",
+            "examples": [
+              "144"
+            ]
           },
           "category": {
             "description": "Most specific category, the last entry of `categories`.",
@@ -32448,16 +32444,9 @@
             "examples": [
               [
                 "Shoes",
-                "Sneakers",
+                "Trendy Sneakers \u0026 Casual Shoes",
                 "Skate Shoes"
               ]
-            ]
-          },
-          "fit": {
-            "description": "Target audience of the product.",
-            "type": "string",
-            "examples": [
-              "Men's"
             ]
           },
           "release_date": {
@@ -32471,13 +32460,6 @@
             "type": "string",
             "examples": [
               "White/White"
-            ]
-          },
-          "authentication": {
-            "description": "Whether Poizon authenticates this product before shipping it.",
-            "type": "boolean",
-            "examples": [
-              true
             ]
           },
           "image_url": {
@@ -32504,7 +32486,7 @@
             ]
           },
           "variants": {
-            "description": "Every variant (size) of the product, with its prices.",
+            "description": "Every variant (size) of the product, with its lowest price.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Variant"
@@ -32528,12 +32510,59 @@
               5120
             ]
           },
-          "created_at": {
-            "description": "When the product was first cached.",
-            "type": "string",
-            "format": "date-time",
+          "lowest_price": {
+            "description": "Lowest listed price across all sizes, in whole USD. `0` when no size is listed.",
+            "type": "integer",
+            "format": "int32",
             "examples": [
-              "2026-11-20T08:00:00Z"
+              243
+            ]
+          },
+          "average_price_30_days": {
+            "description": "Average sale price over the last 30 days, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              296
+            ]
+          },
+          "lowest_sale_price_30_days": {
+            "description": "Lowest sale price over the last 30 days, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              232
+            ]
+          },
+          "highest_sale_price_30_days": {
+            "description": "Highest sale price over the last 30 days, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              410
+            ]
+          },
+          "predicted_payout_min": {
+            "description": "Estimated seller payout range when selling at the buy box price, in whole USD.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              215
+            ]
+          },
+          "predicted_payout_max": {
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              372
+            ]
+          },
+          "predicted_sales_30_days": {
+            "description": "Estimated number of sales over the next 30 days at the buy box price.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              139
             ]
           },
           "updated_at": {
@@ -32542,24 +32571,6 @@
             "format": "date-time",
             "examples": [
               "2026-12-01T12:00:00Z"
-            ]
-          }
-        }
-      },
-      "pckt.api.v1.PoizonProduct.Barcode": {
-        "type": "object",
-        "properties": {
-          "identifier": {
-            "type": "string",
-            "examples": [
-              "0194500874516"
-            ]
-          },
-          "type": {
-            "description": "The barcode standard.",
-            "type": "string",
-            "examples": [
-              "UPC"
             ]
           }
         }
@@ -32588,14 +32599,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Poizon variant ID (global SKU ID).",
+            "description": "Poizon variant ID (SKU ID).",
             "type": "string",
-            "format": "int64"
-          },
-          "dw_sku_id": {
-            "description": "Legacy Dewu SKU ID, used by Poizon's Chinese app.",
-            "type": "string",
-            "format": "int64"
+            "format": "int64",
+            "examples": [
+              "853907919"
+            ]
           },
           "color": {
             "description": "Color of the variant, empty when the product comes in a single color.",
@@ -32608,21 +32617,14 @@
             "description": "Size label as displayed by Poizon.",
             "type": "string",
             "examples": [
-              "US Men 9"
+              "US 9"
             ]
           },
           "sizes": {
-            "description": "The same size converted to other size systems.",
+            "description": "The same size in every size system (US Men, US Women, EU, UK, JP, KR...).",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Size"
-            }
-          },
-          "barcodes": {
-            "description": "Barcodes (UPC, EAN...) known for this variant.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Barcode"
             }
           },
           "order": {
@@ -32639,38 +32641,6 @@
             "format": "int32",
             "examples": [
               112
-            ]
-          },
-          "average_price_30_days": {
-            "description": "Average sale price over the last 30 days on the CN market, in whole USD.",
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              105
-            ]
-          },
-          "lowest_average_price": {
-            "description": "Lowest historical average sale price, in whole USD.",
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              98
-            ]
-          },
-          "predicted_payout": {
-            "description": "Estimated seller payout when selling at `lowest_price`, in whole USD.",
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              89
-            ]
-          },
-          "sales_30_days": {
-            "description": "Number of sales of this size over the last 30 days.",
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              340
             ]
           },
           "available": {
@@ -32698,7 +32668,7 @@
             "type": "string",
             "format": "int64",
             "examples": [
-              "10001362140"
+              "53463640"
             ]
           },
           "region": {
@@ -32730,14 +32700,14 @@
             "type": "string",
             "format": "int64",
             "examples": [
-              "10001362140"
+              "53463640"
             ]
           },
           "last_order_id": {
             "description": "Last order ID for pagination",
             "type": "string",
             "examples": [
-              "1203948572"
+              "1796811391000"
             ]
           },
           "tab_index": {
@@ -33646,7 +33616,7 @@
     },
     {
       "name": "Cached Poizon",
-      "description": "Cached Poizon (Dewu) catalog with products, sizes, barcodes, and US seller prices, payouts and\n30-day sales. Data is served from our cache for fast, low-cost queries.",
+      "description": "Cached Poizon (Dewu) catalog with products, sizes, and US seller prices, payouts and 30-day\nsales. Data is served from our cache for fast, low-cost queries.",
       "externalDocs": {
         "url": "https://pckt.sh/docs/cached-poizon"
       }
