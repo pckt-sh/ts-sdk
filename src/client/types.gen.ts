@@ -2609,18 +2609,31 @@ export type NovelshipServiceSearchResponse = {
     search_time_ms?: number;
 };
 
+export type PoizonServiceGetBrandListResponse = {
+    code?: number;
+    data?: {
+        brandInfo?: Array<{
+            sortLabel?: string;
+            itemList?: Array<{
+                icon?: string;
+                brandUrl?: string;
+                brandId?: number;
+                name?: string;
+            }>;
+            sort?: number;
+        }>;
+    };
+    status?: number;
+    msg?: string;
+    serviceTimeStamp?: number;
+};
+
 export type PoizonServiceGetProductResponse = {
     msg?: string;
     serviceTimeStamp?: number;
     code?: number;
     data?: {
-        skus?: Array<{
-            propertyDesc?: string;
-            isAdded?: number;
-            spuId?: number;
-            skuId?: number;
-            status?: number;
-        }>;
+        buyInfoDesc?: string;
         brandSpu?: {
             totalSoldCount?: string;
             topLogoUrls?: Array<string>;
@@ -2630,43 +2643,167 @@ export type PoizonServiceGetProductResponse = {
             brandId?: number;
             appForwardUrl?: string;
         };
-        styleMode?: number;
+        shareLinkUrl?: string;
+        historyTradeTrend?: {
+            trendHistoryList?: Array<{
+                localSoldNumTabName?: string;
+                avgPrice?: {
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        currency?: string;
+                        amount?: string;
+                        minUnitVal?: number;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                };
+                maxAvgTitle?: string;
+                averagePriceByRange?: {
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                };
+                maxAvgPrice?: {
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                };
+                minPriceByRange?: {
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                };
+                minAvgTitle?: string;
+                icon?: string;
+                maxPriceByRange?: {
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                };
+                globalSoldNumTabName?: string;
+                tabType?: string;
+                minAvgPrice?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                };
+                local2SaleRegionSales?: string;
+                global2SaleRegionSales?: string;
+                tabName?: string;
+                soldInfo?: string;
+            }>;
+            boxType?: number;
+            overseaBiddingTradeTrendDTO?: {
+                avgSoldNumTitle?: string;
+                verticals?: Array<number>;
+                symbol?: string;
+                horizontals?: Array<string>;
+                selectHorizontal?: string;
+                avgPriceTitle?: string;
+                soldVerticals?: Array<number>;
+                currencyCode?: string;
+            };
+            title?: string;
+            subTitle?: string;
+        };
+        pdpShowNewVersionSince567?: boolean;
+        sizeKey?: string;
+        item?: {
+            price?: number;
+            maxPrice?: number;
+        };
+        skus?: Array<{
+            spuId?: number;
+            propertyExtDesc?: string;
+            skuId?: number;
+            properties?: Array<{
+                level?: number;
+                propertyValueId?: number;
+            }>;
+            status?: number;
+            propertyDesc?: string;
+            isAdded?: number;
+            price?: {
+                amountText?: string;
+                sign?: string;
+                absText?: string;
+                symbol?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+            };
+            defaultShow?: number;
+        }>;
+        bidOverviewInfo?: {
+            spuId?: number;
+            content?: string;
+            buttonTxt?: string;
+            layerType?: number;
+            router?: string;
+        };
+        useMultispecificationHierarchy?: boolean;
         baseProperties?: {
             brandList?: Array<{
                 brandId?: number;
                 brandName?: string;
             }>;
             list?: Array<{
-                supportCopy?: number;
                 defaultShow?: number;
                 value?: string;
                 key?: string;
+                supportCopy?: number;
+                primaryKey?: string;
+                customSortState?: boolean;
+                itemType?: string;
+                name?: string;
             }>;
         };
-        commodity3DModel?: {
-            guide3dText?: string;
-            exist3dInfo?: boolean;
-        };
-        buyInfoDesc?: string;
         salePredictionModel?: {
+            priceType?: number;
             assist?: string;
             title?: string;
             predictionItemList?: Array<{
-                sceneCode?: string;
-                maxPrice?: {
-                    symbol?: string;
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                    amountText?: string;
+                preIncomeMinPrice?: {
                     sign?: string;
-                    absText?: string;
-                };
-                sceneIcon?: string;
-                sceneDescExt?: string;
-                preIncomeMaxPrice?: {
                     absText?: string;
                     symbol?: string;
                     localizedDisplayText?: string;
@@ -2676,22 +2813,81 @@ export type PoizonServiceGetProductResponse = {
                         amount?: string;
                     };
                     amountText?: string;
+                };
+                preIncomeMaxPrice?: {
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
                     sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                };
+                sceneCode?: string;
+                predictCount?: number;
+                maxPrice?: {
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                    amountText?: string;
+                };
+                sceneIcon?: string;
+                sceneDescExt?: string;
+                predictCountDesc?: string;
+                minPrice?: {
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
                 };
                 sceneTitle?: string;
+            }>;
+        };
+        pdpSaleRegionTabDataList?: Array<{
+            saleRegion?: string;
+            minPrice?: {
+                profitTitle?: string;
+                price?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                };
                 minPrice?: {
                     amountText?: string;
                     sign?: string;
                     absText?: string;
                     symbol?: string;
+                    localizedDisplayText?: string;
                     money?: {
-                        currency?: string;
                         amount?: string;
                         minUnitVal?: number;
+                        currency?: string;
                     };
                 };
-                predictCount?: number;
-                preIncomeMinPrice?: {
+                maxPrice?: {
+                    symbol?: string;
                     localizedDisplayText?: string;
                     money?: {
                         amount?: string;
@@ -2701,19 +2897,111 @@ export type PoizonServiceGetProductResponse = {
                     amountText?: string;
                     sign?: string;
                     absText?: string;
-                    symbol?: string;
                 };
-                predictCountDesc?: string;
-            }>;
-            priceType?: number;
+                title?: string;
+            };
+            saleRegionTitle?: string;
+            average30Price?: {
+                maxPrice?: {
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                };
+                title?: string;
+                price?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                };
+                minPrice?: {
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                };
+            };
+            localSellerRegionSales?: string;
+            saleRegionSales?: string;
+        }>;
+        showSizeGuide?: boolean;
+        extSizeGuideTip?: string;
+        commodity3DModel?: {
+            model3dInfo?: {
+                ctime?: string;
+                aesKey?: string;
+                url?: string;
+                coverUrl?: string;
+                gifUrl?: string;
+                articleNum?: string;
+                modelId?: string;
+                utime?: string;
+            };
+            exist3dInfo?: boolean;
+            guide3dText?: string;
         };
-        opportunityTags?: {
-            tag?: number;
+        feedBackEnter?: {
+            url?: string;
             desc?: string;
         };
-        item?: {
-            price?: number;
-            maxPrice?: number;
+        switchOpenLolMinPrice?: boolean;
+        sizeNewInfo?: {
+            sizeGroupInfo?: Array<{
+                sizeGroupName?: string;
+                index?: number;
+            }>;
+            sizeGroupSizeTabListMap?: {
+                EU?: Array<{
+                    sizeTabIndex?: number;
+                    sizeTabName?: string;
+                    skuId?: number;
+                }>;
+                UK?: Array<{
+                    sizeTabIndex?: number;
+                    sizeTabName?: string;
+                    skuId?: number;
+                }>;
+                JP?: Array<{
+                    sizeTabIndex?: number;
+                    sizeTabName?: string;
+                    skuId?: number;
+                }>;
+                KR?: Array<{
+                    sizeTabName?: string;
+                    sizeTabIndex?: number;
+                    skuId?: number;
+                }>;
+                'US Men'?: Array<{
+                    sizeTabIndex?: number;
+                    sizeTabName?: string;
+                    skuId?: number;
+                }>;
+                'US Women'?: Array<{
+                    sizeTabIndex?: number;
+                    sizeTabName?: string;
+                    skuId?: number;
+                }>;
+            };
+            showSizeGuide?: boolean;
         };
         spuImage?: {
             images?: Array<{
@@ -2726,177 +3014,87 @@ export type PoizonServiceGetProductResponse = {
                 white?: boolean;
             }>;
         };
-        pdpSaleRegionTabDataList?: Array<{
-            minPrice?: {
-                maxPrice?: {
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                };
-                title?: string;
-                profitTitle?: string;
-                price?: {
-                    absText?: string;
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                    money?: {
-                        minUnitVal?: number;
-                        currency?: string;
-                        amount?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                };
-                minPrice?: {
-                    localizedDisplayText?: string;
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
-                    symbol?: string;
-                };
-            };
-            saleRegionTitle?: string;
-            average30Price?: {
-                maxPrice?: {
-                    sign?: string;
-                    absText?: string;
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                    amountText?: string;
-                };
-                title?: string;
-                price?: {
-                    money?: {
-                        minUnitVal?: number;
-                        currency?: string;
-                        amount?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                };
-                minPrice?: {
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                };
-            };
-            localSellerRegionSales?: string;
-            saleRegionSales?: string;
-            saleRegion?: string;
+        styleMode?: number;
+        saleProperties?: Array<{
+            definitionId?: number;
+            showGuide?: number;
+            level?: number;
+            propertyList?: Array<{
+                propertyKey?: string;
+                propertyItemModels?: Array<{
+                    level?: number;
+                    propertyItemType?: number;
+                    sort?: number;
+                    value?: string;
+                    isDefault?: boolean;
+                    name?: string;
+                    definitionId?: number;
+                    showValue?: number;
+                    selected?: boolean;
+                    propertyId?: number;
+                    customValue?: string;
+                    propertyValueId?: number;
+                    dwuValue?: string;
+                }>;
+            }>;
+            name?: string;
+            defaultShow?: string;
         }>;
-        pdpShowNewVersionSince567?: boolean;
         detail?: {
-            status?: number;
-            categoryId?: number;
-            language?: string;
-            articleNumber?: string;
-            title?: string;
-            subTitle?: string;
-            spuId?: number;
-            areaName?: string;
-            level1CategoryId?: number;
             logoUrl?: string;
-            showSizeGuide?: number;
             goodsType?: number;
-            buyStatus?: number;
-            level2CategoryId?: number;
             globalSpuId?: number;
-            brandId?: number;
             showSpuSizeApply?: number;
+            areaName?: string;
+            spuId?: number;
+            title?: string;
+            categoryId?: number;
             showSizeTableTips?: number;
             sizeTableTips?: string;
-        };
-        sizeNewInfo?: {
-            showSizeGuide?: boolean;
-            sizeGroupInfo?: Array<{
-                sizeGroupName?: string;
-                index?: number;
-            }>;
-            sizeGroupSizeTabListMap?: {
-                EU?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-                UK?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-                JP?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-                KR?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-                'US Men'?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-                'US Women'?: Array<{
-                    sizeTabIndex?: number;
-                    sizeTabName?: string;
-                }>;
-            };
-        };
-        showSizeGuide?: boolean;
-        sizeKey?: string;
-        historyTradeTrend?: {
-            trendHistoryList?: Array<{
-                tabName?: string;
-                icon?: string;
-                soldInfo?: string;
-                tabType?: string;
-            }>;
-            boxType?: number;
-            overseaBiddingTradeTrendDTO?: {
-                avgSoldNumTitle?: string;
-                verticals?: Array<unknown>;
-                symbol?: string;
-                horizontals?: Array<unknown>;
-                avgPriceTitle?: string;
-                soldVerticals?: Array<unknown>;
-                currencyCode?: string;
-            };
-            title?: string;
-            defaultSubContent?: string;
-            defaultContent?: string;
+            buyStatus?: number;
+            status?: number;
+            level2CategoryId?: number;
+            showSizeGuide?: number;
+            language?: string;
             subTitle?: string;
+            level1CategoryId?: number;
+            brandId?: number;
+            articleNumber?: string;
         };
-        bidOverviewInfo?: {
-            buttonTxt?: string;
-            layerType?: number;
-            router?: string;
-            spuId?: number;
-            content?: string;
+    };
+    status?: number;
+};
+
+export type PoizonServiceGetProductSizesResponse = {
+    msg?: string;
+    serviceTimeStamp?: number;
+    code?: number;
+    data?: {
+        customize?: Array<{
+            sizeKey?: string;
+            sizeValue?: string;
+            sizeValueList?: Array<string>;
+        }>;
+        showGlobalSizeTable?: boolean;
+        size?: {
+            sizeList?: Array<{
+                sizeParameterList?: Array<{
+                    type?: number;
+                    sizeKey?: string;
+                    sizeValue?: string;
+                    sizeValueList?: Array<string>;
+                }>;
+                title?: string;
+                selected?: boolean;
+                sizeKeyList?: Array<{
+                    sizeValue?: string;
+                    sizeValueList?: Array<string>;
+                    type?: number;
+                    sizeKey?: string;
+                }>;
+            }>;
         };
+        type?: number;
     };
     status?: number;
 };
@@ -2904,14 +3102,9 @@ export type PoizonServiceGetProductResponse = {
 export type PoizonServiceGetSalesHistoryResponse = {
     code?: number;
     data?: {
-        priceTips?: string;
-        title?: string;
         tips?: string;
         showFlag?: boolean;
         tradeRecords?: Array<{
-            skuId?: number;
-            subOrderNo?: string;
-            address?: string;
             size?: string;
             price?: {
                 symbol?: string;
@@ -2926,104 +3119,19 @@ export type PoizonServiceGetSalesHistoryResponse = {
             };
             provideFrom?: string;
             time?: string;
+            skuId?: number;
+            subOrderNo?: string;
+            address?: string;
         }>;
         saleRegionTips?: string;
         lastSubOrderNo?: string;
         provideFromTips?: string;
+        priceTips?: string;
+        title?: string;
     };
     status?: number;
     msg?: string;
     serviceTimeStamp?: number;
-};
-
-export type PoizonServiceGetVariantsResponse = {
-    msg?: string;
-    serviceTimeStamp?: number;
-    code?: number;
-    data?: Array<{
-        dwSpuId?: number;
-        spuInfo?: {
-            articleNumber?: string;
-            otherNumbers?: string;
-            globalSpuId?: number;
-            modifyTime?: string;
-            brandName?: string;
-            logoUrl?: string;
-            level2CategoryName?: string;
-            brandId?: number;
-            level1CategoryName?: string;
-            showApplyButton?: boolean;
-            regionSpuId?: number;
-            cargoNumbers?: string;
-            categoryId?: number;
-            fitId?: number;
-            forFilingInfoDTOList?: Array<unknown>;
-            status?: number;
-            dwSpuId?: number;
-            translatedArticleNumber?: string;
-            title?: string;
-            level2CategoryId?: number;
-            level1CategoryId?: number;
-            fit?: string;
-            buyStatus?: number;
-            categoryName?: string;
-            userCanBidding?: boolean;
-            language?: string;
-            createTime?: string;
-        };
-        region?: string;
-        globalSpuId?: number;
-        skuInfoList?: Array<{
-            showSkuId?: number;
-            sizeString?: string;
-            propertyDescV2?: string;
-            userApplySource?: Array<number>;
-            skuSort?: number;
-            logoUrl?: string;
-            regionSalePvInfoList?: Array<{
-                sort?: number;
-                definitionId?: number;
-                level?: number;
-                propertyType?: number;
-                value?: string;
-                propertyValueId?: number;
-                localValue?: string;
-                originName?: string;
-                regionSkuId?: number;
-                name?: string;
-                language?: string;
-                sizeInfos?: Array<{
-                    value?: string;
-                    sizeKey?: string;
-                    default?: boolean;
-                    defaultValue?: string;
-                }>;
-            }>;
-            salePriceAndNumMap?: {
-                CN?: {
-                    localSoldNum?: string;
-                    globalSoldNum?: string;
-                };
-            };
-            extCode?: string;
-            userHasBid?: boolean;
-            status?: number;
-            userCanBidding?: boolean;
-            showSpuId?: number;
-            buyStatus?: number;
-            propertyDesc?: string;
-            identifyStatus?: boolean;
-            sort?: number;
-            barCode?: string;
-            dwSkuId?: number;
-            globalSkuId?: number;
-            minPrice?: {
-                globalMinPriceVO?: Array<unknown>;
-            };
-            regionSkuId?: number;
-        }>;
-    }>;
-    status?: number;
 };
 
 export type PoizonServiceSearchResponse = {
@@ -3031,141 +3139,245 @@ export type PoizonServiceSearchResponse = {
     serviceTimeStamp?: number;
     code?: number;
     data?: {
-        region?: string;
         total?: number;
-        merchantSpuDtoList?: Array<{
+        showPutaway?: number;
+        page?: number;
+        showHotProduct?: number;
+        headerInfoList?: Array<{
+            deyiKey?: string;
+            name?: string;
+            type?: number;
+        }>;
+        sellDateTitle?: string;
+        productList?: Array<{
+            sellDateFormat?: string;
+            spuSoldNum?: number;
+            bidLevel?: number;
+            totalSoldNum?: number;
+            soldNum7?: number;
+            latestPrice?: {
+                absText?: string;
+                symbol?: string;
+                localizedDisplayText?: string;
+                money?: {
+                    currency?: string;
+                    amount?: string;
+                    minUnitVal?: number;
+                };
+                amountText?: string;
+                sign?: string;
+            };
+            status?: number;
             articleNumber?: string;
-            bidStatus?: number;
-            identifyStatus?: boolean;
-            priceInfo?: {
-                globalMaxPrice?: {
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                    money?: {
-                        minUnitVal?: number;
-                        currency?: string;
-                        amount?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
+            spuMinLowestPrice?: {
+                symbol?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
                 };
-                globalMinPrice?: {
-                    symbol?: string;
-                    localizedDisplayText?: string;
-                    money?: {
-                        amount?: string;
-                        minUnitVal?: number;
-                        currency?: string;
-                    };
-                    amountText?: string;
-                    sign?: string;
-                    absText?: string;
-                };
+                amountText?: string;
+                sign?: string;
+                absText?: string;
             };
-            categoryInfo?: {
-                levelTwoCategoryId?: number;
-                levelTwoCategoryName?: string;
-                levelOneCategoryName?: string;
-                levelThreeCategoryId?: number;
-                levelThreeCategoryName?: string;
-                levelOneCategoryId?: number;
-            };
-            productSource?: Array<number>;
-            showSpuId?: number;
-            salePriceAndNumMap?: {
-                CN?: {
-                    globalLowestAvgPrice?: {
-                        money?: {
-                            amount?: string;
-                            minUnitVal?: number;
-                            currency?: string;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                        symbol?: string;
-                        localizedDisplayText?: string;
-                    };
-                    globalSoldNum?: string;
-                    dealLowestPrice?: {
-                        symbol?: string;
-                        localizedDisplayText?: string;
-                        money?: {
-                            minUnitVal?: number;
-                            currency?: string;
-                            amount?: string;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                    };
-                    localSoldNum?: string;
-                    dealMaxPrice?: {
-                        localizedDisplayText?: string;
-                        money?: {
-                            amount?: string;
-                            minUnitVal?: number;
-                            currency?: string;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                        symbol?: string;
-                    };
-                    globalMinLowestPrice?: {
-                        localizedDisplayText?: string;
-                        money?: {
-                            minUnitVal?: number;
-                            currency?: string;
-                            amount?: string;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                        symbol?: string;
-                    };
-                    last30AvgPrice?: {
-                        symbol?: string;
-                        localizedDisplayText?: string;
-                        money?: {
-                            currency?: string;
-                            amount?: string;
-                            minUnitVal?: number;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                    };
-                    globalMaxLowestPrice?: {
-                        symbol?: string;
-                        localizedDisplayText?: string;
-                        money?: {
-                            minUnitVal?: number;
-                            currency?: string;
-                            amount?: string;
-                        };
-                        amountText?: string;
-                        sign?: string;
-                        absText?: string;
-                    };
-                };
-            };
-            logoUrl?: string;
-            title?: string;
-            brandInfo?: {
-                brandName?: string;
-                brandId?: number;
-            };
-            regionSpuId?: number;
+            commodityTips?: Array<string>;
+            minSpuPrice?: number;
+            categoryId?: number;
+            soldNum14?: number;
+            seriesNames?: string;
+            soldNum?: number;
             globalSpuId?: number;
-            dwSpuId?: number;
-            saleInfo?: {
-                last30LocalSalePercent?: number;
-                last30GlobalSaleNum?: number;
-                last30GlobalSalePercent?: number;
-                last30LocalSaleNum?: number;
+            currency?: number;
+            areaName?: string;
+            globalSoldNum30?: number;
+            spuTags?: Array<unknown>;
+            brandId?: number;
+            level2CategoryId?: number;
+            level2CategoryName?: string;
+            spuMaxLowestPrice?: {
+                sign?: string;
+                absText?: string;
+                symbol?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+                amountText?: string;
             };
+            level1CategoryId?: number;
+            level1CategoryName?: string;
+            tempSaleNum?: Array<{
+                globalSoldNum?: string;
+                localSoldNum?: string;
+                type?: number;
+                last30AvgPrice?: {
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        currency?: string;
+                        amount?: string;
+                        minUnitVal?: number;
+                    };
+                    amountText?: string;
+                };
+                globalMaxLowestPrice?: {
+                    absText?: string;
+                    symbol?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                };
+                globalLowestAvgPrice?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                };
+                dealMaxPrice?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                };
+                globalMinLowestPrice?: {
+                    absText?: string;
+                    symbol?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                };
+                dealLowestPrice?: {
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                };
+            }>;
+            spuId?: number;
+            categoryName?: string;
+            id?: string;
+            sellDate?: number;
+            brandName?: string;
+            title?: string;
+            language?: string;
+            acm?: string;
+            soldNum30?: number;
+            spuTips?: string;
+            saleInfoList?: Array<{
+                type?: number;
+                last30AvgPrice?: {
+                    money?: {
+                        minUnitVal?: number;
+                        currency?: string;
+                        amount?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                };
+                localSoldNum?: string;
+                globalMinLowestPrice?: {
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                };
+                globalMaxLowestPrice?: {
+                    symbol?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                };
+                globalLowestAvgPrice?: {
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                };
+                globalSoldNum?: string;
+                dealLowestPrice?: {
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                };
+                dealMaxPrice?: {
+                    amountText?: string;
+                    sign?: string;
+                    absText?: string;
+                    symbol?: string;
+                    localizedDisplayText?: string;
+                    money?: {
+                        amount?: string;
+                        minUnitVal?: number;
+                        currency?: string;
+                    };
+                };
+            }>;
+            preferenceDesc?: string;
+            logoUrl?: string;
+        }>;
+        facets?: Array<{
+            name?: string;
+            type?: number;
+            items?: Array<{
+                count?: number;
+                value?: string;
+                name?: string;
+            }>;
+            key?: string;
+            unfold?: boolean;
         }>;
     };
     status?: number;
@@ -4478,192 +4690,6 @@ export type VintedServiceSearchResponse = {
         total_pages?: number;
         current_page?: number;
     };
-};
-
-export type YahooFinanceServiceGetExchangeRateResponse = {
-    chart?: {
-        error?: {
-            [key: string]: unknown;
-        };
-        result?: Array<{
-            indicators?: {
-                adjclose?: Array<{
-                    adjclose?: Array<number>;
-                }>;
-                quote?: Array<{
-                    close?: Array<number>;
-                    high?: Array<number>;
-                    low?: Array<number>;
-                    open?: Array<number>;
-                    volume?: Array<number>;
-                }>;
-            };
-            meta?: {
-                chartPreviousClose?: number;
-                currency?: string;
-                currentTradingPeriod?: {
-                    post?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                    pre?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                    regular?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                };
-                dataGranularity?: string;
-                exchangeName?: string;
-                exchangeTimezoneName?: string;
-                fiftyTwoWeekHigh?: number;
-                fiftyTwoWeekLow?: number;
-                firstTradeDate?: number;
-                fullExchangeName?: string;
-                gmtoffset?: number;
-                hasPrePostMarketData?: boolean;
-                instrumentType?: string;
-                longName?: string;
-                priceHint?: number;
-                range?: string;
-                regularMarketDayHigh?: number;
-                regularMarketDayLow?: number;
-                regularMarketPrice?: number;
-                regularMarketTime?: number;
-                regularMarketVolume?: number;
-                shortName?: string;
-                symbol?: string;
-                timezone?: string;
-                validRanges?: Array<string>;
-            };
-            timestamp?: Array<number>;
-        }>;
-    };
-};
-
-export type YahooFinanceServiceGetSecurityResponse = {
-    chart?: {
-        error?: {
-            [key: string]: unknown;
-        };
-        result?: Array<{
-            indicators?: {
-                adjclose?: Array<{
-                    adjclose?: Array<number>;
-                }>;
-                quote?: Array<{
-                    close?: Array<number>;
-                    high?: Array<number>;
-                    low?: Array<number>;
-                    open?: Array<number>;
-                    volume?: Array<number>;
-                }>;
-            };
-            meta?: {
-                chartPreviousClose?: number;
-                currency?: string;
-                currentTradingPeriod?: {
-                    post?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                    pre?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                    regular?: {
-                        end?: number;
-                        gmtoffset?: number;
-                        start?: number;
-                        timezone?: string;
-                    };
-                };
-                dataGranularity?: string;
-                exchangeName?: string;
-                exchangeTimezoneName?: string;
-                fiftyTwoWeekHigh?: number;
-                fiftyTwoWeekLow?: number;
-                firstTradeDate?: number;
-                fullExchangeName?: string;
-                gmtoffset?: number;
-                hasPrePostMarketData?: boolean;
-                instrumentType?: string;
-                longName?: string;
-                priceHint?: number;
-                range?: string;
-                regularMarketDayHigh?: number;
-                regularMarketDayLow?: number;
-                regularMarketPrice?: number;
-                regularMarketTime?: number;
-                regularMarketVolume?: number;
-                shortName?: string;
-                symbol?: string;
-                timezone?: string;
-                validRanges?: Array<string>;
-            };
-            timestamp?: Array<number>;
-        }>;
-    };
-};
-
-export type YahooFinanceServiceSearchSecuritiesResponse = {
-    count?: number;
-    explains?: Array<unknown>;
-    lists?: Array<unknown>;
-    nav?: Array<unknown>;
-    news?: Array<{
-        link?: string;
-        providerPublishTime?: number;
-        publisher?: string;
-        thumbnail?: {
-            resolutions?: Array<{
-                height?: number;
-                tag?: string;
-                url?: string;
-                width?: number;
-            }>;
-        };
-        title?: string;
-        type?: string;
-        uuid?: string;
-    }>;
-    quotes?: Array<{
-        exchDisp?: string;
-        exchange?: string;
-        index?: string;
-        isYahooFinance?: boolean;
-        quoteType?: string;
-        score?: number;
-        shortname?: string;
-        symbol?: string;
-        typeDisp?: string;
-    }>;
-    researchReports?: Array<unknown>;
-    screenerFieldResults?: Array<unknown>;
-    timeTakenForAlgowatchlist?: number;
-    timeTakenForCrunchbase?: number;
-    timeTakenForCulturalAssets?: number;
-    timeTakenForNav?: number;
-    timeTakenForNews?: number;
-    timeTakenForPredefinedScreener?: number;
-    timeTakenForQuestions?: number;
-    timeTakenForQuotes?: number;
-    timeTakenForResearchReports?: number;
-    timeTakenForScreenerField?: number;
-    timeTakenForSearchLists?: number;
-    totalTime?: number;
 };
 
 /**
@@ -6659,7 +6685,13 @@ export type PcktApiV1PoizonProductPayload = {
      * Poizon SPU Id (required)
      */
     spu_id: string;
+    /**
+     * The region to get data from (default: POIZON_REGION_US)
+     */
+    region?: PcktApiV1PoizonRegion;
 };
+
+export type PcktApiV1PoizonRegion = 'POIZON_REGION_UNSPECIFIED' | 'POIZON_REGION_US' | 'POIZON_REGION_HK' | 'POIZON_REGION_KR';
 
 export type PcktApiV1PoizonSalesHistoryPayload = {
     /**
@@ -6671,14 +6703,18 @@ export type PcktApiV1PoizonSalesHistoryPayload = {
      */
     last_order_id?: string;
     /**
-     * Tab Index (default: CN)
+     * Tab Index (default: GLOBAL)
      */
     tab_index?: string;
+    /**
+     * The region to get data from (default: POIZON_REGION_US)
+     */
+    region?: PcktApiV1PoizonRegion;
 };
 
 export type PcktApiV1PoizonSearchPayload = {
     /**
-     * The query to search for, can be omitted for browsing
+     * The query to search for, must be set.
      */
     query?: string;
     /**
@@ -6686,10 +6722,24 @@ export type PcktApiV1PoizonSearchPayload = {
      */
     page?: number;
     /**
-     * The per-page limit  (default: 10)
+     * The per-page limit  (default: 20)
      */
     limit?: number;
+    /**
+     * Optional sorting for results (default: POIZON_SORT_RECOMMENDED)
+     */
+    sort?: PcktApiV1PoizonSort;
+    /**
+     * The region to get data from (default: POIZON_REGION_US)
+     */
+    region?: PcktApiV1PoizonRegion;
+    /**
+     * Optional brandId for filtering results
+     */
+    brand_id?: number;
 };
+
+export type PcktApiV1PoizonSort = 'POIZON_SORT_UNSPECIFIED' | 'POIZON_SORT_RECOMMENDED' | 'POIZON_SORT_BEST_SELLING' | 'POIZON_SORT_PRICE_LOW' | 'POIZON_SORT_PRICE_HIGH' | 'POIZON_SORT_NEWEST';
 
 /**
  * Raw response contains a status code (2xx is valid response)
@@ -7052,31 +7102,6 @@ export type PcktApiV1VintedServiceSearchRequest = {
 };
 
 export type PcktApiV1VintedSort = 'VINTED_SORT_UNSPECIFIED' | 'VINTED_SORT_RELEVANCE' | 'VINTED_SORT_NEWEST_FIRST' | 'VINTED_SORT_PRICE_LOW_TO_HIGH' | 'VINTED_SORT_PRICE_HIGH_TO_LOW';
-
-export type PcktApiV1YahooFinanceExchangeRatePayload = {
-    /**
-     * The currency to convert (required, example: "USD")
-     */
-    from: string;
-    /**
-     * The currency to receive conversion (required, example: "EUR")
-     */
-    to: string;
-};
-
-export type PcktApiV1YahooFinanceSearchSecuriesPayload = {
-    /**
-     * A search query (required, example: "CW8")
-     */
-    query: string;
-};
-
-export type PcktApiV1YahooFinanceSecurityPayload = {
-    /**
-     * The symbol to fetch (required, example: "CW8.PA")
-     */
-    symbol: string;
-};
 
 export type PcktModelsV1Market = 'US' | 'IT' | 'DE' | 'CH' | 'DK' | 'FI' | 'FR' | 'NL' | 'GB' | 'UK' | 'PL' | 'HK' | 'NLNoVAT' | 'FINoVAT';
 
@@ -9001,6 +9026,31 @@ export type NovelshipServiceSearchResponses = {
 
 export type NovelshipServiceSearchResponse2 = NovelshipServiceSearchResponses[keyof NovelshipServiceSearchResponses];
 
+export type PoizonServiceGetBrandListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/poizon/brands';
+};
+
+export type PoizonServiceGetBrandListErrors = {
+    /**
+     * An unexpected error response.
+     */
+    default: GoogleRpcStatus;
+};
+
+export type PoizonServiceGetBrandListError = PoizonServiceGetBrandListErrors[keyof PoizonServiceGetBrandListErrors];
+
+export type PoizonServiceGetBrandListResponses = {
+    /**
+     * A successful response.
+     */
+    200: PoizonServiceGetBrandListResponse;
+};
+
+export type PoizonServiceGetBrandListResponse2 = PoizonServiceGetBrandListResponses[keyof PoizonServiceGetBrandListResponses];
+
 export type PoizonServiceGetSalesHistoryData = {
     body?: never;
     path?: never;
@@ -9014,9 +9064,13 @@ export type PoizonServiceGetSalesHistoryData = {
          */
         last_order_id?: string;
         /**
-         * Tab Index (default: CN)
+         * Tab Index (default: GLOBAL)
          */
         tab_index?: string;
+        /**
+         * The region to get data from (default: POIZON_REGION_US)
+         */
+        region?: PcktApiV1PoizonRegion;
     };
     url: '/v1/poizon/history';
 };
@@ -9047,6 +9101,10 @@ export type PoizonServiceGetProductData = {
          * Poizon SPU Id (required)
          */
         spu_id: string;
+        /**
+         * The region to get data from (default: POIZON_REGION_US)
+         */
+        region?: PcktApiV1PoizonRegion;
     };
     url: '/v1/poizon/product';
 };
@@ -9074,7 +9132,7 @@ export type PoizonServiceSearchData = {
     path?: never;
     query?: {
         /**
-         * The query to search for, can be omitted for browsing
+         * The query to search for, must be set.
          */
         query?: string;
         /**
@@ -9082,9 +9140,21 @@ export type PoizonServiceSearchData = {
          */
         page?: number;
         /**
-         * The per-page limit  (default: 10)
+         * The per-page limit  (default: 20)
          */
         limit?: number;
+        /**
+         * Optional sorting for results (default: POIZON_SORT_RECOMMENDED)
+         */
+        sort?: PcktApiV1PoizonSort;
+        /**
+         * The region to get data from (default: POIZON_REGION_US)
+         */
+        region?: PcktApiV1PoizonRegion;
+        /**
+         * Optional brandId for filtering results
+         */
+        brand_id?: number;
     };
     url: '/v1/poizon/search';
 };
@@ -9107,7 +9177,7 @@ export type PoizonServiceSearchResponses = {
 
 export type PoizonServiceSearchResponse2 = PoizonServiceSearchResponses[keyof PoizonServiceSearchResponses];
 
-export type PoizonServiceGetVariantsData = {
+export type PoizonServiceGetProductSizesData = {
     body?: never;
     path?: never;
     query: {
@@ -9115,27 +9185,31 @@ export type PoizonServiceGetVariantsData = {
          * Poizon SPU Id (required)
          */
         spu_id: string;
+        /**
+         * The region to get data from (default: POIZON_REGION_US)
+         */
+        region?: PcktApiV1PoizonRegion;
     };
-    url: '/v1/poizon/variants';
+    url: '/v1/poizon/sizes';
 };
 
-export type PoizonServiceGetVariantsErrors = {
+export type PoizonServiceGetProductSizesErrors = {
     /**
      * An unexpected error response.
      */
     default: GoogleRpcStatus;
 };
 
-export type PoizonServiceGetVariantsError = PoizonServiceGetVariantsErrors[keyof PoizonServiceGetVariantsErrors];
+export type PoizonServiceGetProductSizesError = PoizonServiceGetProductSizesErrors[keyof PoizonServiceGetProductSizesErrors];
 
-export type PoizonServiceGetVariantsResponses = {
+export type PoizonServiceGetProductSizesResponses = {
     /**
      * A successful response.
      */
-    200: PoizonServiceGetVariantsResponse;
+    200: PoizonServiceGetProductSizesResponse;
 };
 
-export type PoizonServiceGetVariantsResponse2 = PoizonServiceGetVariantsResponses[keyof PoizonServiceGetVariantsResponses];
+export type PoizonServiceGetProductSizesResponse2 = PoizonServiceGetProductSizesResponses[keyof PoizonServiceGetProductSizesResponses];
 
 export type ShopifyServiceGetProductData = {
     body?: never;
@@ -9688,97 +9762,3 @@ export type VintedServiceSearchResponses = {
 };
 
 export type VintedServiceSearchResponse2 = VintedServiceSearchResponses[keyof VintedServiceSearchResponses];
-
-export type YahooFinanceServiceGetExchangeRateData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * The currency to convert (required, example: "USD")
-         */
-        from: string;
-        /**
-         * The currency to receive conversion (required, example: "EUR")
-         */
-        to: string;
-    };
-    url: '/v1/yahoo/fx';
-};
-
-export type YahooFinanceServiceGetExchangeRateErrors = {
-    /**
-     * An unexpected error response.
-     */
-    default: GoogleRpcStatus;
-};
-
-export type YahooFinanceServiceGetExchangeRateError = YahooFinanceServiceGetExchangeRateErrors[keyof YahooFinanceServiceGetExchangeRateErrors];
-
-export type YahooFinanceServiceGetExchangeRateResponses = {
-    /**
-     * A successful response.
-     */
-    200: YahooFinanceServiceGetExchangeRateResponse;
-};
-
-export type YahooFinanceServiceGetExchangeRateResponse2 = YahooFinanceServiceGetExchangeRateResponses[keyof YahooFinanceServiceGetExchangeRateResponses];
-
-export type YahooFinanceServiceSearchSecuritiesData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * A search query (required, example: "CW8")
-         */
-        query: string;
-    };
-    url: '/v1/yahoo/search';
-};
-
-export type YahooFinanceServiceSearchSecuritiesErrors = {
-    /**
-     * An unexpected error response.
-     */
-    default: GoogleRpcStatus;
-};
-
-export type YahooFinanceServiceSearchSecuritiesError = YahooFinanceServiceSearchSecuritiesErrors[keyof YahooFinanceServiceSearchSecuritiesErrors];
-
-export type YahooFinanceServiceSearchSecuritiesResponses = {
-    /**
-     * A successful response.
-     */
-    200: YahooFinanceServiceSearchSecuritiesResponse;
-};
-
-export type YahooFinanceServiceSearchSecuritiesResponse2 = YahooFinanceServiceSearchSecuritiesResponses[keyof YahooFinanceServiceSearchSecuritiesResponses];
-
-export type YahooFinanceServiceGetSecurityData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * The symbol to fetch (required, example: "CW8.PA")
-         */
-        symbol: string;
-    };
-    url: '/v1/yahoo/security';
-};
-
-export type YahooFinanceServiceGetSecurityErrors = {
-    /**
-     * An unexpected error response.
-     */
-    default: GoogleRpcStatus;
-};
-
-export type YahooFinanceServiceGetSecurityError = YahooFinanceServiceGetSecurityErrors[keyof YahooFinanceServiceGetSecurityErrors];
-
-export type YahooFinanceServiceGetSecurityResponses = {
-    /**
-     * A successful response.
-     */
-    200: YahooFinanceServiceGetSecurityResponse;
-};
-
-export type YahooFinanceServiceGetSecurityResponse2 = YahooFinanceServiceGetSecurityResponses[keyof YahooFinanceServiceGetSecurityResponses];
