@@ -4035,17 +4035,6 @@
             }
           },
           {
-            "name": "tab_index",
-            "in": "query",
-            "description": "Tab Index (default: GLOBAL)",
-            "schema": {
-              "type": "string",
-              "examples": [
-                "GLOBAL"
-              ]
-            }
-          },
-          {
             "name": "region",
             "in": "query",
             "description": "The region to get data from (default: POIZON_REGION_US)",
@@ -4053,6 +4042,18 @@
               "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
               "examples": [
                 "POIZON_REGION_US"
+              ]
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of results to return (default: 20)",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "examples": [
+                20
               ]
             }
           }
@@ -4334,7 +4335,7 @@
               "type": "string",
               "format": "int64",
               "examples": [
-                "556253"
+                "853907939"
               ]
             }
           },
@@ -4356,18 +4357,7 @@
             "schema": {
               "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
               "examples": [
-                "POIZON_REGION_US"
-              ]
-            }
-          },
-          {
-            "name": "tab_index",
-            "in": "query",
-            "description": "Tab Index (default: GLOBAL)",
-            "schema": {
-              "type": "string",
-              "examples": [
-                "GLOBAL"
+                "POIZON_REGION_CN"
               ]
             }
           }
@@ -4378,7 +4368,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/pckt.api.v1.RawResponse"
+                  "$ref": "#/components/schemas/PoizonService_GetProductTrendsResponse"
                 }
               }
             }
@@ -20268,6 +20258,499 @@
           }
         }
       },
+      "PoizonService_GetProductTrendsResponse": {
+        "type": "object",
+        "properties": {
+          "msg": {
+            "type": "string",
+            "examples": [
+              "Successful"
+            ]
+          },
+          "serviceTimeStamp": {
+            "type": "integer",
+            "examples": [
+              1796882576998
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "examples": [
+              200
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "showFlag": {
+                "type": "boolean",
+                "examples": [
+                  true
+                ]
+              },
+              "horizontals": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "examples": [
+                    "20251210"
+                  ]
+                }
+              },
+              "avgPriceTitle": {
+                "type": "string",
+                "examples": [
+                  "Avg Sales Price"
+                ]
+              },
+              "soldVerticals": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "examples": [
+                    2
+                  ]
+                }
+              },
+              "title": {
+                "type": "string",
+                "examples": [
+                  "Price History"
+                ]
+              },
+              "avgSoldNumTitle": {
+                "type": "string",
+                "examples": [
+                  "Sales Volume"
+                ]
+              },
+              "verticals": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "examples": [
+                    2400
+                  ]
+                }
+              },
+              "tradeTrendTabInfo": {
+                "type": "object",
+                "properties": {
+                  "maxAvgTitle": {
+                    "type": "string",
+                    "examples": [
+                      "Highest: "
+                    ]
+                  },
+                  "averagePriceByRange": {
+                    "type": "object",
+                    "properties": {
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "2,440.42"
+                        ]
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      },
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥2,440.42"
+                        ]
+                      },
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "2440.42"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              244042
+                            ]
+                          },
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          }
+                        }
+                      },
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "2,440.42"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      }
+                    }
+                  },
+                  "minPriceByRange": {
+                    "type": "object",
+                    "properties": {
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥385"
+                        ]
+                      },
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          },
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "385.00"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              38500
+                            ]
+                          }
+                        }
+                      },
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "385"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      },
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "385"
+                        ]
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      }
+                    }
+                  },
+                  "localSoldNumTabName": {
+                    "type": "string",
+                    "examples": [
+                      "Sales by local sellers"
+                    ]
+                  },
+                  "soldInfo": {
+                    "type": "string",
+                    "examples": [
+                      "Sales in last 30 days: 95"
+                    ]
+                  },
+                  "maxAvgPrice": {
+                    "type": "object",
+                    "properties": {
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "3,599"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      },
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "3,599"
+                        ]
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      },
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥3,599"
+                        ]
+                      },
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          },
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "3599.00"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              359900
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "global2SaleRegionSales": {
+                    "type": "string",
+                    "examples": [
+                      "1,400+"
+                    ]
+                  },
+                  "globalSoldNumTabName": {
+                    "type": "string",
+                    "examples": [
+                      "Total sales (CN)"
+                    ]
+                  },
+                  "icon": {
+                    "type": "string",
+                    "format": "uri",
+                    "examples": [
+                      "https://cdn.poizon.com/node-common/960bc817-a3de-8cf4-59c3-3f39be571d7f-31-31.png"
+                    ]
+                  },
+                  "maxPriceByRange": {
+                    "type": "object",
+                    "properties": {
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "3599.00"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              359900
+                            ]
+                          },
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          }
+                        }
+                      },
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "3,599"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      },
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "3,599"
+                        ]
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      },
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥3,599"
+                        ]
+                      }
+                    }
+                  },
+                  "avgPrice": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      },
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥2,440.38"
+                        ]
+                      },
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "2440.38"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              244038
+                            ]
+                          },
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          }
+                        }
+                      },
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "2,440.38"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      },
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "2,440.38"
+                        ]
+                      }
+                    }
+                  },
+                  "local2SaleRegionSales": {
+                    "type": "string",
+                    "examples": [
+                      "1,400+"
+                    ]
+                  },
+                  "tabName": {
+                    "type": "string",
+                    "examples": [
+                      "Avg. Sales Price"
+                    ]
+                  },
+                  "minAvgPrice": {
+                    "type": "object",
+                    "properties": {
+                      "absText": {
+                        "type": "string",
+                        "examples": [
+                          "385"
+                        ]
+                      },
+                      "symbol": {
+                        "type": "string",
+                        "examples": [
+                          "¥"
+                        ]
+                      },
+                      "localizedDisplayText": {
+                        "type": "string",
+                        "examples": [
+                          "¥385"
+                        ]
+                      },
+                      "money": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "string",
+                            "examples": [
+                              "385.00"
+                            ]
+                          },
+                          "minUnitVal": {
+                            "type": "integer",
+                            "examples": [
+                              38500
+                            ]
+                          },
+                          "currency": {
+                            "type": "string",
+                            "examples": [
+                              "CNY"
+                            ]
+                          }
+                        }
+                      },
+                      "amountText": {
+                        "type": "string",
+                        "examples": [
+                          "385"
+                        ]
+                      },
+                      "sign": {
+                        "type": "string",
+                        "examples": [
+                          "+"
+                        ]
+                      }
+                    }
+                  },
+                  "minAvgTitle": {
+                    "type": "string",
+                    "examples": [
+                      "Lowest: "
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "integer",
+            "examples": [
+              200
+            ]
+          }
+        }
+      },
       "PoizonService_GetSalesHistoryResponse": {
         "type": "object",
         "properties": {
@@ -32792,7 +33275,7 @@
             "type": "string",
             "format": "int64",
             "examples": [
-              "556253"
+              "853907939"
             ]
           },
           "range": {
@@ -32806,14 +33289,7 @@
             "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
             "description": "The region to get data from (default: POIZON_REGION_US)",
             "examples": [
-              "POIZON_REGION_US"
-            ]
-          },
-          "tab_index": {
-            "description": "Tab Index (default: GLOBAL)",
-            "type": "string",
-            "examples": [
-              "GLOBAL"
+              "POIZON_REGION_CN"
             ]
           }
         },
@@ -32839,8 +33315,7 @@
           "POIZON_REGION_UNSPECIFIED",
           "POIZON_REGION_US",
           "POIZON_REGION_HK",
-          "POIZON_REGION_KR",
-          "POIZON_REGION_CN"
+          "POIZON_REGION_KR"
         ]
       },
       "pckt.api.v1.PoizonSalesHistoryPayload": {
@@ -32861,18 +33336,19 @@
               "1796811391000"
             ]
           },
-          "tab_index": {
-            "description": "Tab Index (default: GLOBAL)",
-            "type": "string",
-            "examples": [
-              "GLOBAL"
-            ]
-          },
           "region": {
             "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
             "description": "The region to get data from (default: POIZON_REGION_US)",
             "examples": [
               "POIZON_REGION_US"
+            ]
+          },
+          "page_size": {
+            "description": "The number of results to return (default: 20)",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              20
             ]
           }
         },

@@ -3099,6 +3099,105 @@ export type PoizonServiceGetProductSizesResponse = {
     status?: number;
 };
 
+export type PoizonServiceGetProductTrendsResponse = {
+    msg?: string;
+    serviceTimeStamp?: number;
+    code?: number;
+    data?: {
+        showFlag?: boolean;
+        horizontals?: Array<string>;
+        avgPriceTitle?: string;
+        soldVerticals?: Array<number>;
+        title?: string;
+        avgSoldNumTitle?: string;
+        verticals?: Array<number>;
+        tradeTrendTabInfo?: {
+            maxAvgTitle?: string;
+            averagePriceByRange?: {
+                absText?: string;
+                symbol?: string;
+                localizedDisplayText?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+                amountText?: string;
+                sign?: string;
+            };
+            minPriceByRange?: {
+                localizedDisplayText?: string;
+                money?: {
+                    currency?: string;
+                    amount?: string;
+                    minUnitVal?: number;
+                };
+                amountText?: string;
+                sign?: string;
+                absText?: string;
+                symbol?: string;
+            };
+            localSoldNumTabName?: string;
+            soldInfo?: string;
+            maxAvgPrice?: {
+                amountText?: string;
+                sign?: string;
+                absText?: string;
+                symbol?: string;
+                localizedDisplayText?: string;
+                money?: {
+                    currency?: string;
+                    amount?: string;
+                    minUnitVal?: number;
+                };
+            };
+            global2SaleRegionSales?: string;
+            globalSoldNumTabName?: string;
+            icon?: string;
+            maxPriceByRange?: {
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+                amountText?: string;
+                sign?: string;
+                absText?: string;
+                symbol?: string;
+                localizedDisplayText?: string;
+            };
+            avgPrice?: {
+                symbol?: string;
+                localizedDisplayText?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+                amountText?: string;
+                sign?: string;
+                absText?: string;
+            };
+            local2SaleRegionSales?: string;
+            tabName?: string;
+            minAvgPrice?: {
+                absText?: string;
+                symbol?: string;
+                localizedDisplayText?: string;
+                money?: {
+                    amount?: string;
+                    minUnitVal?: number;
+                    currency?: string;
+                };
+                amountText?: string;
+                sign?: string;
+            };
+            minAvgTitle?: string;
+        };
+    };
+    status?: number;
+};
+
 export type PoizonServiceGetSalesHistoryResponse = {
     code?: number;
     data?: {
@@ -6689,10 +6788,6 @@ export type PcktApiV1PoizonProductTrendInfoPayload = {
      * The region to get data from (default: POIZON_REGION_US)
      */
     region?: PcktApiV1PoizonRegion;
-    /**
-     * Tab Index (default: GLOBAL)
-     */
-    tab_index?: string;
 };
 
 /**
@@ -6704,7 +6799,7 @@ export type PcktApiV1PoizonProductTrendInfoPayload = {
  */
 export type PcktApiV1PoizonRange = 'POIZON_RANGE_UNSPECIFIED' | 'POIZON_RANGE_2W' | 'POIZON_RANGE_3M' | 'POIZON_RANGE_6M' | 'POIZON_RANGE_1Y' | 'POIZON_RANGE_YTD';
 
-export type PcktApiV1PoizonRegion = 'POIZON_REGION_UNSPECIFIED' | 'POIZON_REGION_US' | 'POIZON_REGION_HK' | 'POIZON_REGION_KR' | 'POIZON_REGION_CN';
+export type PcktApiV1PoizonRegion = 'POIZON_REGION_UNSPECIFIED' | 'POIZON_REGION_US' | 'POIZON_REGION_HK' | 'POIZON_REGION_KR';
 
 export type PcktApiV1PoizonSalesHistoryPayload = {
     /**
@@ -6716,13 +6811,13 @@ export type PcktApiV1PoizonSalesHistoryPayload = {
      */
     last_order_id?: string;
     /**
-     * Tab Index (default: GLOBAL)
-     */
-    tab_index?: string;
-    /**
      * The region to get data from (default: POIZON_REGION_US)
      */
     region?: PcktApiV1PoizonRegion;
+    /**
+     * The number of results to return (default: 20)
+     */
+    page_size?: number;
 };
 
 export type PcktApiV1PoizonSearchPayload = {
@@ -9077,13 +9172,13 @@ export type PoizonServiceGetSalesHistoryData = {
          */
         last_order_id?: string;
         /**
-         * Tab Index (default: GLOBAL)
-         */
-        tab_index?: string;
-        /**
          * The region to get data from (default: POIZON_REGION_US)
          */
         region?: PcktApiV1PoizonRegion;
+        /**
+         * The number of results to return (default: 20)
+         */
+        page_size?: number;
     };
     url: '/v1/poizon/history';
 };
@@ -9244,10 +9339,6 @@ export type PoizonServiceGetProductTrendsData = {
          * The region to get data from (default: POIZON_REGION_US)
          */
         region?: PcktApiV1PoizonRegion;
-        /**
-         * Tab Index (default: GLOBAL)
-         */
-        tab_index?: string;
     };
     url: '/v1/poizon/trends';
 };
@@ -9265,10 +9356,10 @@ export type PoizonServiceGetProductTrendsResponses = {
     /**
      * A successful response.
      */
-    200: PcktApiV1RawResponse;
+    200: PoizonServiceGetProductTrendsResponse;
 };
 
-export type PoizonServiceGetProductTrendsResponse = PoizonServiceGetProductTrendsResponses[keyof PoizonServiceGetProductTrendsResponses];
+export type PoizonServiceGetProductTrendsResponse2 = PoizonServiceGetProductTrendsResponses[keyof PoizonServiceGetProductTrendsResponses];
 
 export type ShopifyServiceGetProductData = {
     body?: never;

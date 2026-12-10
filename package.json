@@ -1,6 +1,6 @@
 {
   "name": "@pckt-sh/sdk",
-  "version": "1.9.2",
+  "version": "1.10.0",
   "description": "TypeScript SDK for the PCKT API, generated from its OpenAPI spec.",
   "license": "MIT",
   "repository": {
