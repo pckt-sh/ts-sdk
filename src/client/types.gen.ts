@@ -5267,14 +5267,14 @@ export type PcktApiV1CatalogPoizonServiceSearchRequest = {
     page?: number;
     /**
      * A MeiliSearch-compatible filter query. The following fields can be filtered:
-     * id, brand, brand_id, sku, category, rank, release_date
+     * id, brand, brand_id, sku, category, release_date, lowest_price, sales_30_days
      */
     filter?: string;
     /**
-     * Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on
-     * `YYYY-MM-DD` dates.
+     * Sort applied on results (default: sales_30_days:desc, best sellers first). `release_date` sorts
+     * on `YYYY-MM-DD` dates.
      */
-    sort?: 'id:asc' | 'id:desc' | 'rank:asc' | 'rank:desc' | 'release_date:asc' | 'release_date:desc';
+    sort?: 'id:asc' | 'id:desc' | 'release_date:asc' | 'release_date:desc' | 'lowest_price:asc' | 'lowest_price:desc' | 'sales_30_days:asc' | 'sales_30_days:desc';
 };
 
 export type PcktApiV1CatalogPoizonServiceSearchResponse = {
@@ -5283,9 +5283,19 @@ export type PcktApiV1CatalogPoizonServiceSearchResponse = {
 };
 
 /**
- * A product matching the search. Use its `id` with the products endpoint for variants and prices.
+ * A product matching the search. Use its `id` with the products endpoint for sizes, prices and
+ * trends.
  */
 export type PcktApiV1CatalogPoizonServiceSearchResponseItem = {
+    /**
+     * Poizon product ID (SPU ID).
+     */
+    id?: string;
+    title?: string;
+    /**
+     * Manufacturer style code (article number).
+     */
+    sku?: string;
     brand?: string;
     /**
      * Poizon brand ID.
@@ -5293,22 +5303,9 @@ export type PcktApiV1CatalogPoizonServiceSearchResponseItem = {
     brand_id?: string;
     category?: string;
     /**
-     * Poizon product ID (SPU ID).
-     */
-    id?: string;
-    /**
-     * Position of the product in Poizon's best sellers, `1` being the best seller.
-     */
-    rank?: number;
-    /**
      * Release date as `YYYY-MM-DD`, empty when Poizon has none.
      */
     release_date?: string;
-    /**
-     * Manufacturer style code (article number).
-     */
-    sku?: string;
-    title?: string;
     /**
      * URL of the main product image.
      */
@@ -5317,6 +5314,10 @@ export type PcktApiV1CatalogPoizonServiceSearchResponseItem = {
      * Lowest listed price across all sizes, in whole USD. `0` when no size is listed.
      */
     lowest_price?: number;
+    /**
+     * Number of sales of the product over the last 30 days.
+     */
+    sales_30_days?: number;
 };
 
 export type PcktApiV1CatalogShopifyServiceGetProductRequest = {
@@ -6617,18 +6618,14 @@ export type PcktApiV1NovelshipServiceSearchRequest = {
 };
 
 /**
- * A product cached from Poizon, with every variant (size) and its prices in the US seller region.
- * Sales and prices are those of the CN market, where Poizon sells.
+ * A product cached from Poizon with its sizes, prices, sales and trends in the US seller region.
+ * Poizon sells on the CN market: prices are in whole USD, sales are those of the CN market.
  */
 export type PcktApiV1PoizonProduct = {
     /**
      * Poizon product ID (SPU ID), used by every Poizon endpoint.
      */
     id?: string;
-    /**
-     * Poizon cross-region product ID (global SPU ID).
-     */
-    global_spu_id?: string;
     title?: string;
     /**
      * Manufacturer style code (article number).
@@ -6640,13 +6637,9 @@ export type PcktApiV1PoizonProduct = {
      */
     brand_id?: string;
     /**
-     * Most specific category, the last entry of `categories`.
+     * Most specific category.
      */
     category?: string;
-    /**
-     * Category path, from the broadest to the most specific.
-     */
-    categories?: Array<string>;
     /**
      * Release date as `YYYY-MM-DD`, empty when Poizon has none.
      */
@@ -6661,69 +6654,61 @@ export type PcktApiV1PoizonProduct = {
      */
     gallery?: Array<string>;
     /**
-     * Product attributes listed by Poizon, keyed by attribute name.
-     */
-    traits?: {
-        [key: string]: string;
-    };
-    /**
-     * Every variant (size) of the product, with its lowest price.
+     * Every size of the product, with its price and sales.
      */
     variants?: Array<PcktApiV1PoizonProductVariant>;
     /**
-     * Position of the product in Poizon's best sellers, `1` being the best seller. `0` when the product
-     * is not ranked.
-     */
-    rank?: number;
-    /**
-     * Number of sales of the product, all sizes included, over the last 30 days.
-     */
-    sales_30_days?: number;
-    /**
-     * Lowest listed price across all sizes, in whole USD. `0` when no size is listed.
+     * Lowest listed price across all sizes. `0` when no size is listed.
      */
     lowest_price?: number;
     /**
-     * Average sale price over the last 30 days, in whole USD.
+     * Average sale price over the last 30 days.
      */
     average_price_30_days?: number;
     /**
-     * Lowest sale price over the last 30 days, in whole USD.
+     * Number of sales of the product, all sizes included.
      */
-    lowest_sale_price_30_days?: number;
+    sales_7_days?: number;
+    sales_30_days?: number;
+    sales_90_days?: number;
+    sales_180_days?: number;
     /**
-     * Highest sale price over the last 30 days, in whole USD.
+     * Sales of the last 30 days compared to the 30 days before: `0.25` is +25%, `-0.5` is -50%. `1`
+     * when the product had no sales before.
      */
-    highest_sale_price_30_days?: number;
+    sales_trend?: number;
     /**
-     * Estimated seller payout range when selling at the buy box price, in whole USD.
+     * Average sale price of the last 30 days compared to the 30 days before: `0.1` is +10%.
      */
-    predicted_payout_min?: number;
-    predicted_payout_max?: number;
+    price_trend?: number;
     /**
-     * Estimated number of sales over the next 30 days at the buy box price.
+     * Day the product was last sold, within the last 180 days.
      */
-    predicted_sales_30_days?: number;
+    last_sale_at?: string;
     /**
-     * When the product details were last refreshed. Prices are refreshed separately, see
-     * `variants.updated_at`.
+     * When the product details were last refreshed.
      */
     updated_at?: string;
+    /**
+     * When the prices, sales and trends were last refreshed: daily for products selling at least 5
+     * times a month, weekly otherwise.
+     */
+    market_updated_at?: string;
 };
 
 /**
  * A size expressed in one size system.
  */
 export type PcktApiV1PoizonProductSize = {
-    size?: string;
     /**
      * The size system.
      */
     type?: string;
+    size?: string;
 };
 
 /**
- * A purchasable variation of the product, usually a size.
+ * A size of the product.
  */
 export type PcktApiV1PoizonProductVariant = {
     /**
@@ -6731,11 +6716,7 @@ export type PcktApiV1PoizonProductVariant = {
      */
     id?: string;
     /**
-     * Color of the variant, empty when the product comes in a single color.
-     */
-    color?: string;
-    /**
-     * Size label as displayed by Poizon.
+     * Size as displayed by Poizon.
      */
     size?: string;
     /**
@@ -6743,11 +6724,11 @@ export type PcktApiV1PoizonProductVariant = {
      */
     sizes?: Array<PcktApiV1PoizonProductSize>;
     /**
-     * Display order of the variant on Poizon, smallest size first.
+     * Color of the variant, empty when the product comes in a single color.
      */
-    order?: number;
+    color?: string;
     /**
-     * Lowest listed price, in whole USD. `0` when no seller lists this size.
+     * Lowest listed price. `0` when no seller lists this size.
      */
     lowest_price?: number;
     /**
@@ -6755,9 +6736,18 @@ export type PcktApiV1PoizonProductVariant = {
      */
     available?: boolean;
     /**
-     * When the prices of this variant were last refreshed.
+     * Number of sales of this size over the last 30 days. `0` when the product did not sell over the
+     * last 30 days.
      */
-    updated_at?: string;
+    sales_30_days?: number;
+    /**
+     * Average sale price of the day this size was last sold, within the last 90 days.
+     */
+    last_sale_price?: number;
+    /**
+     * Day this size was last sold, within the last 90 days.
+     */
+    last_sale_at?: string;
 };
 
 export type PcktApiV1PoizonProductPayload = {
@@ -7731,14 +7721,14 @@ export type CatalogPoizonServiceSearchData = {
         page?: number;
         /**
          * A MeiliSearch-compatible filter query. The following fields can be filtered:
-         * id, brand, brand_id, sku, category, rank, release_date
+         * id, brand, brand_id, sku, category, release_date, lowest_price, sales_30_days
          */
         filter?: string;
         /**
-         * Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on
-         * `YYYY-MM-DD` dates.
+         * Sort applied on results (default: sales_30_days:desc, best sellers first). `release_date` sorts
+         * on `YYYY-MM-DD` dates.
          */
-        sort?: 'id:asc' | 'id:desc' | 'rank:asc' | 'rank:desc' | 'release_date:asc' | 'release_date:desc';
+        sort?: 'id:asc' | 'id:desc' | 'release_date:asc' | 'release_date:desc' | 'lowest_price:asc' | 'lowest_price:desc' | 'sales_30_days:asc' | 'sales_30_days:desc';
     };
     url: '/v1/catalog/poizon/search';
 };

@@ -929,7 +929,7 @@
           "Cached Poizon"
         ],
         "summary": "Get products",
-        "description": "Get up to 10 cached Poizon products by ID, with every size and its lowest price, plus the\nproduct US seller prices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.",
+        "description": "Get up to 10 cached Poizon products by ID, with every size, US seller prices, sales over 7, 30,\n90 and 180 days, and sales and price trends. IDs that are not cached are listed in `missing`.",
         "operationId": "CatalogPoizonService_GetProducts",
         "parameters": [
           {
@@ -982,7 +982,7 @@
           "Cached Poizon"
         ],
         "summary": "Search products",
-        "description": "Search cached Poizon products by title, brand or SKU, 15 products per page and 400 at most.\nResults are sorted by best sellers unless `sort` is set. Use the returned `id` with the products\nendpoint to get sizes and prices.",
+        "description": "Search cached Poizon products by title, brand or SKU, 15 products per page and 400 at most.\nResults are sorted by best sellers unless `sort` is set. Use the returned `id` with the products\nendpoint to get sizes, prices and trends.",
         "operationId": "CatalogPoizonService_Search",
         "parameters": [
           {
@@ -1012,30 +1012,32 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, rank, release_date",
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, release_date, lowest_price, sales_30_days",
             "schema": {
               "type": "string",
               "examples": [
-                "sku IN [\"CW2288-111\", \"PPMT-2611-0005\"]"
+                "sku IN [\"CW2288-111\", \"DM0807-300\"]"
               ]
             }
           },
           {
             "name": "sort",
             "in": "query",
-            "description": "Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on\n`YYYY-MM-DD` dates.",
+            "description": "Sort applied on results (default: sales_30_days:desc, best sellers first). `release_date` sorts\non `YYYY-MM-DD` dates.",
             "schema": {
               "type": "string",
               "enum": [
                 "id:asc",
                 "id:desc",
-                "rank:asc",
-                "rank:desc",
                 "release_date:asc",
-                "release_date:desc"
+                "release_date:desc",
+                "lowest_price:asc",
+                "lowest_price:desc",
+                "sales_30_days:asc",
+                "sales_30_days:desc"
               ],
               "examples": [
-                "rank:asc"
+                "sales_30_days:desc"
               ]
             }
           }
@@ -4357,7 +4359,7 @@
             "schema": {
               "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
               "examples": [
-                "POIZON_REGION_CN"
+                "POIZON_REGION_US"
               ]
             }
           }
@@ -29252,25 +29254,27 @@
             ]
           },
           "filter": {
-            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, rank, release_date",
+            "description": "A MeiliSearch-compatible filter query. The following fields can be filtered:\nid, brand, brand_id, sku, category, release_date, lowest_price, sales_30_days",
             "type": "string",
             "examples": [
-              "sku IN [\"CW2288-111\", \"PPMT-2611-0005\"]"
+              "sku IN [\"CW2288-111\", \"DM0807-300\"]"
             ]
           },
           "sort": {
-            "description": "Sort applied on results (default: rank:asc, best sellers first). `release_date` sorts on\n`YYYY-MM-DD` dates.",
+            "description": "Sort applied on results (default: sales_30_days:desc, best sellers first). `release_date` sorts\non `YYYY-MM-DD` dates.",
             "type": "string",
             "enum": [
               "id:asc",
               "id:desc",
-              "rank:asc",
-              "rank:desc",
               "release_date:asc",
-              "release_date:desc"
+              "release_date:desc",
+              "lowest_price:asc",
+              "lowest_price:desc",
+              "sales_30_days:asc",
+              "sales_30_days:desc"
             ],
             "examples": [
-              "rank:asc"
+              "sales_30_days:desc"
             ]
           }
         }
@@ -29290,9 +29294,30 @@
         }
       },
       "pckt.api.v1.CatalogPoizonServiceSearchResponse.Item": {
-        "description": "A product matching the search. Use its `id` with the products endpoint for variants and prices.",
+        "description": "A product matching the search. Use its `id` with the products endpoint for sizes, prices and\ntrends.",
         "type": "object",
         "properties": {
+          "id": {
+            "description": "Poizon product ID (SPU ID).",
+            "type": "string",
+            "format": "int64",
+            "examples": [
+              "53463640"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "examples": [
+              "Nike Sb Dunk Low Pro 'Fruity Pack Green Apple'"
+            ]
+          },
+          "sku": {
+            "description": "Manufacturer style code (article number).",
+            "type": "string",
+            "examples": [
+              "DM0807-300"
+            ]
+          },
           "brand": {
             "type": "string",
             "examples": [
@@ -29313,47 +29338,18 @@
               "Skate Shoes"
             ]
           },
-          "id": {
-            "description": "Poizon product ID (SPU ID).",
-            "type": "string",
-            "format": "int64",
-            "examples": [
-              "53463640"
-            ]
-          },
-          "rank": {
-            "description": "Position of the product in Poizon's best sellers, `1` being the best seller.",
-            "type": "integer",
-            "format": "int32",
-            "examples": [
-              14
-            ]
-          },
           "release_date": {
             "description": "Release date as `YYYY-MM-DD`, empty when Poizon has none.",
             "type": "string",
             "examples": [
-              "2020-01-02"
-            ]
-          },
-          "sku": {
-            "description": "Manufacturer style code (article number).",
-            "type": "string",
-            "examples": [
-              "CW2288-111"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "examples": [
-              "Nike Air Force 1 Low '07 'Triple White'"
+              "2022-06-15"
             ]
           },
           "image_url": {
             "description": "URL of the main product image.",
             "type": "string",
             "examples": [
-              "https://cdn.poizon.com/pro-img/origin-img/20260703/dc5a5e9bac6c49afa2c6a34f25747312.jpg"
+              "https://cdn-img.poizonapp.com/pro-img/origin-img/20251205/b064b678da4140c49744dc0e423abe89.jpg"
             ]
           },
           "lowest_price": {
@@ -29361,7 +29357,16 @@
             "type": "integer",
             "format": "int32",
             "examples": [
-              66
+              243
+            ]
+          },
+          "sales_30_days": {
+            "description": "Number of sales of the product over the last 30 days.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "examples": [
+              95
             ]
           }
         }
@@ -32958,7 +32963,7 @@
         ]
       },
       "pckt.api.v1.PoizonProduct": {
-        "description": "A product cached from Poizon, with every variant (size) and its prices in the US seller region.\nSales and prices are those of the CN market, where Poizon sells.",
+        "description": "A product cached from Poizon with its sizes, prices, sales and trends in the US seller region.\nPoizon sells on the CN market: prices are in whole USD, sales are those of the CN market.",
         "type": "object",
         "properties": {
           "id": {
@@ -32969,25 +32974,17 @@
               "53463640"
             ]
           },
-          "global_spu_id": {
-            "description": "Poizon cross-region product ID (global SPU ID).",
-            "type": "string",
-            "format": "int64",
-            "examples": [
-              "10002552400"
-            ]
-          },
           "title": {
             "type": "string",
             "examples": [
-              "Nike Air Force 1 Low '07 'Triple White'"
+              "Nike Sb Dunk Low Pro 'Fruity Pack Green Apple'"
             ]
           },
           "sku": {
             "description": "Manufacturer style code (article number).",
             "type": "string",
             "examples": [
-              "CW2288-111"
+              "DM0807-300"
             ]
           },
           "brand": {
@@ -33005,37 +33002,23 @@
             ]
           },
           "category": {
-            "description": "Most specific category, the last entry of `categories`.",
+            "description": "Most specific category.",
             "type": "string",
             "examples": [
               "Skate Shoes"
-            ]
-          },
-          "categories": {
-            "description": "Category path, from the broadest to the most specific.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "examples": [
-              [
-                "Shoes",
-                "Trendy Sneakers \u0026 Casual Shoes",
-                "Skate Shoes"
-              ]
             ]
           },
           "release_date": {
             "description": "Release date as `YYYY-MM-DD`, empty when Poizon has none.",
             "type": "string",
             "examples": [
-              "2020-01-02"
+              "2022-06-15"
             ]
           },
           "colorway": {
             "type": "string",
             "examples": [
-              "White/White"
+              "Beige/Green"
             ]
           },
           "image_url": {
@@ -33049,45 +33032,15 @@
               "type": "string"
             }
           },
-          "traits": {
-            "description": "Product attributes listed by Poizon, keyed by attribute name.",
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "examples": [
-              {
-                "Upper Material": "Leather"
-              }
-            ]
-          },
           "variants": {
-            "description": "Every variant (size) of the product, with its lowest price.",
+            "description": "Every size of the product, with its price and sales.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Variant"
             }
           },
-          "rank": {
-            "description": "Position of the product in Poizon's best sellers, `1` being the best seller. `0` when the product\nis not ranked.",
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "examples": [
-              14
-            ]
-          },
-          "sales_30_days": {
-            "description": "Number of sales of the product, all sizes included, over the last 30 days.",
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "examples": [
-              5120
-            ]
-          },
           "lowest_price": {
-            "description": "Lowest listed price across all sizes, in whole USD. `0` when no size is listed.",
+            "description": "Lowest listed price across all sizes. `0` when no size is listed.",
             "type": "integer",
             "format": "int32",
             "examples": [
@@ -33095,58 +33048,84 @@
             ]
           },
           "average_price_30_days": {
-            "description": "Average sale price over the last 30 days, in whole USD.",
+            "description": "Average sale price over the last 30 days.",
             "type": "integer",
             "format": "int32",
             "examples": [
               296
             ]
           },
-          "lowest_sale_price_30_days": {
-            "description": "Lowest sale price over the last 30 days, in whole USD.",
+          "sales_7_days": {
+            "description": "Number of sales of the product, all sizes included.",
             "type": "integer",
-            "format": "int32",
+            "format": "int64",
+            "minimum": 0,
             "examples": [
-              232
+              21
             ]
           },
-          "highest_sale_price_30_days": {
-            "description": "Highest sale price over the last 30 days, in whole USD.",
+          "sales_30_days": {
             "type": "integer",
-            "format": "int32",
+            "format": "int64",
+            "minimum": 0,
             "examples": [
-              410
+              95
             ]
           },
-          "predicted_payout_min": {
-            "description": "Estimated seller payout range when selling at the buy box price, in whole USD.",
+          "sales_90_days": {
             "type": "integer",
-            "format": "int32",
+            "format": "int64",
+            "minimum": 0,
             "examples": [
-              215
+              277
             ]
           },
-          "predicted_payout_max": {
+          "sales_180_days": {
             "type": "integer",
-            "format": "int32",
+            "format": "int64",
+            "minimum": 0,
             "examples": [
-              372
+              597
             ]
           },
-          "predicted_sales_30_days": {
-            "description": "Estimated number of sales over the next 30 days at the buy box price.",
-            "type": "integer",
-            "format": "int32",
+          "sales_trend": {
+            "description": "Sales of the last 30 days compared to the 30 days before: `0.25` is +25%, `-0.5` is -50%. `1`\nwhen the product had no sales before.",
+            "type": "number",
+            "format": "float",
             "examples": [
-              139
+              0.25
             ]
           },
-          "updated_at": {
-            "description": "When the product details were last refreshed. Prices are refreshed separately, see\n`variants.updated_at`.",
+          "price_trend": {
+            "description": "Average sale price of the last 30 days compared to the 30 days before: `0.1` is +10%.",
+            "type": "number",
+            "format": "float",
+            "examples": [
+              -0.04
+            ]
+          },
+          "last_sale_at": {
+            "description": "Day the product was last sold, within the last 180 days.",
             "type": "string",
             "format": "date-time",
             "examples": [
-              "2026-12-01T12:00:00Z"
+              "2026-12-08T16:00:00Z"
+            ]
+          },
+          "updated_at": {
+            "description": "When the product details were last refreshed.",
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-12-10T03:00:00Z"
+            ]
+          },
+          "market_updated_at": {
+            "description": "When the prices, sales and trends were last refreshed: daily for products selling at least 5\ntimes a month, weekly otherwise.",
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2026-12-10T03:00:00Z"
             ]
           }
         }
@@ -33155,23 +33134,23 @@
         "description": "A size expressed in one size system.",
         "type": "object",
         "properties": {
-          "size": {
-            "type": "string",
-            "examples": [
-              "42.5"
-            ]
-          },
           "type": {
             "description": "The size system.",
             "type": "string",
             "examples": [
               "EU"
             ]
+          },
+          "size": {
+            "type": "string",
+            "examples": [
+              "42.5"
+            ]
           }
         }
       },
       "pckt.api.v1.PoizonProduct.Variant": {
-        "description": "A purchasable variation of the product, usually a size.",
+        "description": "A size of the product.",
         "type": "object",
         "properties": {
           "id": {
@@ -33182,15 +33161,8 @@
               "853907919"
             ]
           },
-          "color": {
-            "description": "Color of the variant, empty when the product comes in a single color.",
-            "type": "string",
-            "examples": [
-              "White"
-            ]
-          },
           "size": {
-            "description": "Size label as displayed by Poizon.",
+            "description": "Size as displayed by Poizon.",
             "type": "string",
             "examples": [
               "US 9"
@@ -33203,20 +33175,19 @@
               "$ref": "#/components/schemas/pckt.api.v1.PoizonProduct.Size"
             }
           },
-          "order": {
-            "description": "Display order of the variant on Poizon, smallest size first.",
-            "type": "integer",
-            "format": "int32",
+          "color": {
+            "description": "Color of the variant, empty when the product comes in a single color.",
+            "type": "string",
             "examples": [
-              12
+              "White"
             ]
           },
           "lowest_price": {
-            "description": "Lowest listed price, in whole USD. `0` when no seller lists this size.",
+            "description": "Lowest listed price. `0` when no seller lists this size.",
             "type": "integer",
             "format": "int32",
             "examples": [
-              112
+              243
             ]
           },
           "available": {
@@ -33226,12 +33197,29 @@
               true
             ]
           },
-          "updated_at": {
-            "description": "When the prices of this variant were last refreshed.",
+          "sales_30_days": {
+            "description": "Number of sales of this size over the last 30 days. `0` when the product did not sell over the\nlast 30 days.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "examples": [
+              12
+            ]
+          },
+          "last_sale_price": {
+            "description": "Average sale price of the day this size was last sold, within the last 90 days.",
+            "type": "integer",
+            "format": "int32",
+            "examples": [
+              250
+            ]
+          },
+          "last_sale_at": {
+            "description": "Day this size was last sold, within the last 90 days.",
             "type": "string",
             "format": "date-time",
             "examples": [
-              "2026-12-01T12:00:00Z"
+              "2026-12-08T16:00:00Z"
             ]
           }
         }
@@ -33289,7 +33277,7 @@
             "$ref": "#/components/schemas/pckt.api.v1.PoizonRegion",
             "description": "The region to get data from (default: POIZON_REGION_US)",
             "examples": [
-              "POIZON_REGION_CN"
+              "POIZON_REGION_US"
             ]
           }
         },
@@ -34243,7 +34231,7 @@
     },
     {
       "name": "Cached Poizon",
-      "description": "Cached Poizon (Dewu) catalog with products, sizes, and US seller prices, payouts and 30-day\nsales. Data is served from our cache for fast, low-cost queries.",
+      "description": "Cached Poizon (Dewu) catalog with products, sizes, US seller prices, sales and trends, to spot\nwhat sells fast. Data is served from our cache for fast, low-cost queries.",
       "externalDocs": {
         "url": "https://pckt.sh/docs/cached-poizon"
       }

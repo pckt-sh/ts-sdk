@@ -111,8 +111,8 @@ export const catalogGoatServiceSearch = <ThrowOnError extends boolean = false>(o
 /**
  * Get products
  *
- * Get up to 10 cached Poizon products by ID, with every size and its lowest price, plus the
- * product US seller prices, estimated payout and 30-day sales. IDs that are not cached are listed in `missing`.
+ * Get up to 10 cached Poizon products by ID, with every size, US seller prices, sales over 7, 30,
+ * 90 and 180 days, and sales and price trends. IDs that are not cached are listed in `missing`.
  */
 export const catalogPoizonServiceGetProducts = <ThrowOnError extends boolean = false>(options: Options<CatalogPoizonServiceGetProductsData, ThrowOnError>): RequestResult<CatalogPoizonServiceGetProductsResponses, CatalogPoizonServiceGetProductsErrors, ThrowOnError> => (options.client ?? client).get<CatalogPoizonServiceGetProductsResponses, CatalogPoizonServiceGetProductsErrors, ThrowOnError>({ url: '/v1/catalog/poizon/products', ...options });
 
@@ -121,7 +121,7 @@ export const catalogPoizonServiceGetProducts = <ThrowOnError extends boolean = f
  *
  * Search cached Poizon products by title, brand or SKU, 15 products per page and 400 at most.
  * Results are sorted by best sellers unless `sort` is set. Use the returned `id` with the products
- * endpoint to get sizes and prices.
+ * endpoint to get sizes, prices and trends.
  */
 export const catalogPoizonServiceSearch = <ThrowOnError extends boolean = false>(options?: Options<CatalogPoizonServiceSearchData, ThrowOnError>): RequestResult<CatalogPoizonServiceSearchResponses, CatalogPoizonServiceSearchErrors, ThrowOnError> => (options?.client ?? client).get<CatalogPoizonServiceSearchResponses, CatalogPoizonServiceSearchErrors, ThrowOnError>({ url: '/v1/catalog/poizon/search', ...options });
 
