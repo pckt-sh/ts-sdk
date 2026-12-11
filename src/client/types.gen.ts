@@ -6816,7 +6816,7 @@ export type PcktApiV1PoizonSearchPayload = {
      */
     query?: string;
     /**
-     * The page to retrieve (default: 1)
+     * The page to retrieve (default: 0)
      */
     page?: number;
     /**
@@ -9234,7 +9234,7 @@ export type PoizonServiceSearchData = {
          */
         query?: string;
         /**
-         * The page to retrieve (default: 1)
+         * The page to retrieve (default: 0)
          */
         page?: number;
         /**

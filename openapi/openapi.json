@@ -4167,7 +4167,7 @@
           {
             "name": "page",
             "in": "query",
-            "description": "The page to retrieve (default: 1)",
+            "description": "The page to retrieve (default: 0)",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -33355,7 +33355,7 @@
             ]
           },
           "page": {
-            "description": "The page to retrieve (default: 1)",
+            "description": "The page to retrieve (default: 0)",
             "type": "integer",
             "format": "int32",
             "examples": [
